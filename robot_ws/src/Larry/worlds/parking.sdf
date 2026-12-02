@@ -71,32 +71,32 @@
     <include>
       <uri>file:///home/mikolaj/.gz/fuel/fuel.gazebosim.org/openrobotics/models/hatchback red copy/4</uri>
       <name>hatchback_red</name>
-      <pose>-0.058326099067926414 3.499749898910522 0 0 0 -1.5608914496496271</pose>
+      <pose>-0.058326099067926414 3.499749898910522 0 0 0 -1.560891449649628</pose>
     </include>
     <include>
       <uri>file:///home/mikolaj/.gz/fuel/fuel.gazebosim.org/openrobotics/models/prius hybrid/3</uri>
       <name>prius_hybrid</name>
-      <pose>7.0189301315012305 3.6544706988827271 0.012649947157964102 -3.1285902166504855e-08 2.3940126095620957e-12 8.9350263674347193e-08</pose>
+      <pose>7.018930131501218 3.6544706988827271 0.012649947157964473 -3.128590248395176e-08 2.3939602957791059e-12 8.9350260196593018e-08</pose>
     </include>
     <include>
       <uri>file:///home/mikolaj/.gz/fuel/fuel.gazebosim.org/openrobotics/models/prius hybrid/3</uri>
       <name>prius_hybrid_0</name>
-      <pose>3.2874113666043998 3.5816247952879503 0.012649947157964501 -3.1285902270084087e-08 2.3926348606588576e-12 8.9350251734652507e-08</pose>
+      <pose>3.2874113666043865 3.5816247952879503 0.012649947157964296 -3.1285902190036456e-08 2.3940784012366153e-12 8.9350248257312478e-08</pose>
     </include>
     <include>
       <uri>file:///home/mikolaj/.gz/fuel/fuel.gazebosim.org/openrobotics/models/prius hybrid/3</uri>
       <name>prius_hybrid_1</name>
-      <pose>-2.5887213467145496 3.6100723480936781 0.012649947157856901 -3.128614103577995e-08 2.0947954612325991e-12 -0.00067664605279075163</pose>
+      <pose>-2.5887213467106918 3.6100723480936781 0.012649947157856802 -3.1286142811116042e-08 2.3927395793071552e-12 -0.00068864633152685719</pose>
     </include>
     <include>
       <uri>file:///home/mikolaj/.gz/fuel/fuel.gazebosim.org/openrobotics/models/prius hybrid/3</uri>
       <name>prius_hybrid_2</name>
-      <pose>-3.3944492731604168 -7.0319558403075515 0.01264994715796477 -3.1285902358995236e-08 2.3945298528111319e-12 8.9350224189860484e-08</pose>
+      <pose>-3.3944492731604292 -7.0319558403075515 0.012649947157964565 -3.1285902278954758e-08 2.3929816764657716e-12 8.9350220711692375e-08</pose>
     </include>
     <include>
       <uri>file:///home/mikolaj/.gz/fuel/fuel.gazebosim.org/openrobotics/models/prius hybrid/3</uri>
       <name>prius_hybrid_3</name>
-      <pose>4.71121764940054 -7.8329540021135271 0.012649947157964359 -3.1285901844101351e-08 2.3936875915202039e-12 8.9350219225584094e-08</pose>
+      <pose>4.7112176494005276 -7.8329540021135271 0.01264994715796473 -3.128590216155173e-08 2.3936352748973694e-12 8.9350215747830277e-08</pose>
     </include>
     <include>
       <uri>file:///home/mikolaj/.gz/fuel/fuel.gazebosim.org/openrobotics/models/pine tree/6</uri>
@@ -112,6 +112,215 @@
       <uri>file:///home/mikolaj/.gz/fuel/fuel.gazebosim.org/openrobotics/models/pine tree/6</uri>
       <name>Pine Tree_1</name>
       <pose>-6.1888698284912387 -0.080799031770780516 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>file:///home/mikolaj/.gz/fuel/fuel.gazebosim.org/openrobotics/models/jersey barrier/6</uri>
+      <name>jersey_barrier</name>
+      <pose>8.3559005384079104 -12.144872852986847 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>file:///home/mikolaj/.gz/fuel/fuel.gazebosim.org/openrobotics/models/jersey barrier/6</uri>
+      <name>jersey_barrier_1</name>
+      <pose>4.3430952350628882 -12.144535391132074 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>file:///home/mikolaj/.gz/fuel/fuel.gazebosim.org/openrobotics/models/jersey barrier/6</uri>
+      <name>jersey_barrier_1_1</name>
+      <pose>0.35099249054095605 -12.118904816245061 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>file:///home/mikolaj/.gz/fuel/fuel.gazebosim.org/openrobotics/models/jersey barrier/6</uri>
+      <name>jersey_barrier_1_1_1</name>
+      <pose>-3.2431003754620704 -12.124258556234283 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>file:///home/mikolaj/.gz/fuel/fuel.gazebosim.org/openrobotics/models/jersey barrier/6</uri>
+      <name>jersey_barrier_1_1_1_1</name>
+      <pose>-7.2580170792673444 -12.044666975988287 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>file:///home/mikolaj/.gz/fuel/fuel.gazebosim.org/openrobotics/models/drc practice: orange jersey barrier/3</uri>
+      <name>drc_practice_organge_jersey_barrier</name>
+      <pose>-9.1965599060058594 -11.029299736022949 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>file:///home/mikolaj/.gz/fuel/fuel.gazebosim.org/openrobotics/models/drc practice: orange jersey barrier/3</uri>
+      <name>drc_practice_organge_jersey_barrier_1</name>
+      <pose>-9.1879877006944959 -9.2626839098825471 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>file:///home/mikolaj/.gz/fuel/fuel.gazebosim.org/openrobotics/models/drc practice: orange jersey barrier/3</uri>
+      <name>drc_practice_organge_jersey_barrier_2</name>
+      <pose>-9.1744235639692899 -7.4725817926595717 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>file:///home/mikolaj/.gz/fuel/fuel.gazebosim.org/openrobotics/models/drc practice: orange jersey barrier/3</uri>
+      <name>drc_practice_organge_jersey_barrier_3</name>
+      <pose>-9.1369679466810432 -5.6853391953728121 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>file:///home/mikolaj/.gz/fuel/fuel.gazebosim.org/openrobotics/models/drc practice: orange jersey barrier/3</uri>
+      <name>drc_practice_organge_jersey_barrier_4</name>
+      <pose>-9.1463044203664126 -3.9198703595336823 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>file:///home/mikolaj/.gz/fuel/fuel.gazebosim.org/openrobotics/models/drc practice: orange jersey barrier/3</uri>
+      <name>drc_practice_organge_jersey_barrier_5</name>
+      <pose>-9.1783583076001349 -2.112552933693808 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>file:///home/mikolaj/.gz/fuel/fuel.gazebosim.org/openrobotics/models/drc practice: orange jersey barrier/3</uri>
+      <name>drc_practice_organge_jersey_barrier_6</name>
+      <pose>-9.1584765146260914 -0.32907475397385522 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>file:///home/mikolaj/.gz/fuel/fuel.gazebosim.org/openrobotics/models/drc practice: orange jersey barrier/3</uri>
+      <name>drc_practice_organge_jersey_barrier_7</name>
+      <pose>-9.1342041025423928 1.428204867410519 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>file:///home/mikolaj/.gz/fuel/fuel.gazebosim.org/openrobotics/models/drc practice: orange jersey barrier/3</uri>
+      <name>drc_practice_organge_jersey_barrier_8</name>
+      <pose>-9.1842514987575292 3.1633713516008877 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>file:///home/mikolaj/.gz/fuel/fuel.gazebosim.org/openrobotics/models/drc practice: orange jersey barrier/3</uri>
+      <name>drc_practice_organge_jersey_barrier_9</name>
+      <pose>-9.1557313886505156 4.9383191451368376 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>file:///home/mikolaj/.gz/fuel/fuel.gazebosim.org/openrobotics/models/drc practice: orange jersey barrier/3</uri>
+      <name>drc_practice_organge_jersey_barrier_10</name>
+      <pose>-9.1738718739775944 6.6400717732172705 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>file:///home/mikolaj/.gz/fuel/fuel.gazebosim.org/openrobotics/models/drc practice: orange jersey barrier/3</uri>
+      <name>drc_practice_organge_jersey_barrier_11</name>
+      <pose>10.712642200504284 -11.002368171227591 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>file:///home/mikolaj/.gz/fuel/fuel.gazebosim.org/openrobotics/models/drc practice: orange jersey barrier/3</uri>
+      <name>drc_practice_organge_jersey_barrier_12</name>
+      <pose>10.763369236693968 -9.3489936726647862 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>file:///home/mikolaj/.gz/fuel/fuel.gazebosim.org/openrobotics/models/drc practice: orange jersey barrier/3</uri>
+      <name>drc_practice_organge_jersey_barrier_13</name>
+      <pose>10.75454116534446 -7.5615424123127166 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>file:///home/mikolaj/.gz/fuel/fuel.gazebosim.org/openrobotics/models/drc practice: orange jersey barrier/3</uri>
+      <name>drc_practice_organge_jersey_barrier_14</name>
+      <pose>10.770891220281092 -5.7997120388593189 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>file:///home/mikolaj/.gz/fuel/fuel.gazebosim.org/openrobotics/models/drc practice: orange jersey barrier/3</uri>
+      <name>drc_practice_organge_jersey_barrier_15</name>
+      <pose>10.783621016727077 -4.0305122670713764 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>file:///home/mikolaj/.gz/fuel/fuel.gazebosim.org/openrobotics/models/drc practice: orange jersey barrier/3</uri>
+      <name>drc_practice_organge_jersey_barrier_16</name>
+      <pose>10.799264630229152 -2.2056121144613714 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>file:///home/mikolaj/.gz/fuel/fuel.gazebosim.org/openrobotics/models/drc practice: orange jersey barrier/3</uri>
+      <name>drc_practice_organge_jersey_barrier_17</name>
+      <pose>10.809848847177271 -0.37207568025553339 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>file:///home/mikolaj/.gz/fuel/fuel.gazebosim.org/openrobotics/models/drc practice: orange jersey barrier/3</uri>
+      <name>drc_practice_organge_jersey_barrier_18</name>
+      <pose>10.885643268321516 1.4194519379298276 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>file:///home/mikolaj/.gz/fuel/fuel.gazebosim.org/openrobotics/models/drc practice: orange jersey barrier/3</uri>
+      <name>drc_practice_organge_jersey_barrier_19</name>
+      <pose>10.923162707080595 3.1544506437344921 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>file:///home/mikolaj/.gz/fuel/fuel.gazebosim.org/openrobotics/models/drc practice: orange jersey barrier/3</uri>
+      <name>drc_practice_organge_jersey_barrier_20</name>
+      <pose>10.969092994625193 4.9117774621512957 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>file:///home/mikolaj/.gz/fuel/fuel.gazebosim.org/openrobotics/models/drc practice: orange jersey barrier/3</uri>
+      <name>drc_practice_organge_jersey_barrier_21</name>
+      <pose>10.989473705852642 6.6303593911554346 0 0 0 0</pose>
+    </include>
+    <model name='ground_plane_1'>
+      <static>true</static>
+      <link name='link'>
+        <collision name='collision'>
+          <geometry>
+            <plane>
+              <normal>0 0 1</normal>
+              <size>100 100</size>
+            </plane>
+          </geometry>
+          <surface>
+            <friction>
+              <ode/>
+            </friction>
+            <bounce/>
+            <contact/>
+          </surface>
+        </collision>
+        <visual name='visual'>
+          <geometry>
+            <plane>
+              <normal>0 0 1</normal>
+              <size>100 100</size>
+            </plane>
+          </geometry>
+          <material>
+            <ambient>0.800000012 0.800000012 0.800000012 1</ambient>
+            <diffuse>0.800000012 0.800000012 0.800000012 1</diffuse>
+            <specular>0.800000012 0.800000012 0.800000012 1</specular>
+          </material>
+        </visual>
+        <pose>0 0 0 0 0 0</pose>
+        <inertial>
+          <pose>0 0 0 0 0 0</pose>
+          <mass>1</mass>
+          <inertia>
+            <ixx>1</ixx>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyy>1</iyy>
+            <iyz>0</iyz>
+            <izz>1</izz>
+          </inertia>
+        </inertial>
+        <enable_wind>false</enable_wind>
+      </link>
+      <pose>-6.6586550678037799 8.1966833140518709 0 0 0 0</pose>
+      <self_collide>false</self_collide>
+    </model>
+    <include>
+      <uri>file:///home/mikolaj/.gz/fuel/fuel.gazebosim.org/openrobotics/models/jersey barrier/6</uri>
+      <name>jersey_barrier_1_1_1_1_1</name>
+      <pose>-7.2514501175247519 7.8550795440138197 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>file:///home/mikolaj/.gz/fuel/fuel.gazebosim.org/openrobotics/models/jersey barrier/6</uri>
+      <name>jersey_barrier_1_1_1_1_2</name>
+      <pose>-3.1885337312533948 7.9061009010676235 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>file:///home/mikolaj/.gz/fuel/fuel.gazebosim.org/openrobotics/models/jersey barrier/6</uri>
+      <name>jersey_barrier_1_1_1_1_3</name>
+      <pose>0.92605992401127502 7.7473548551590863 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>file:///home/mikolaj/.gz/fuel/fuel.gazebosim.org/openrobotics/models/jersey barrier/6</uri>
+      <name>jersey_barrier_1_1_1_1_4</name>
+      <pose>5.0267045307632339 8.0079229991603462 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>file:///home/mikolaj/.gz/fuel/fuel.gazebosim.org/openrobotics/models/jersey barrier/6</uri>
+      <name>jersey_barrier_1_1_1_1_5</name>
+      <pose>8.9902452265497228 7.7875768553971128 0 0 0 0</pose>
     </include>
     <light name='directionallight' type='directional'>
       <pose>8.3516548592378932 4.0406840783097113 2 0 0 0</pose>

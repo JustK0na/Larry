@@ -62,6 +62,7 @@ ROBOT_TOOLS = [
                 "angular_z below 0 means turning right and positive value means turning left. "
                 "linear_x below 0 means backing up and positive value means going forward. "
                 "use values below 0.5 ONLY for for small precise adjustements, normally use larger values. "
+                "u can use any float values between 0.0 and 5.0 for speed and any float value between 0.5 and 3.0 fo duration"
             ),
             "parameters": MoveRobotArgs.model_json_schema(),
         },
@@ -176,6 +177,8 @@ VALIDATOR_SYSTEM_PROMPT = (
     "merely seeing the tree in the distance is NOT enough!).\n"
     "2. 'blocked_must_reverse': The view is blocked up close by a wall, vehicle, or obstacle, "
     "meaning the robot is stuck and must reverse.\n"
+    "remember that plain color as an image is evidence that robot is too close to something and therefore stuck"
+    "robot cannot see it's body so any elemnts in the image are allways from foreign objects\n"
     "3. 'not_achieved_yet': The goal is not completed yet (target is not visible, or target is visible far away "
     "and the robot still needs to drive closer or maneuver)."
 )
@@ -185,7 +188,7 @@ class ValidatorAssessment(BaseModel):
     reason: str = Field(
         ...,
         min_length=5,
-        description="Brief 1-sentence justification based strictly on what is visible in the current image.",
+        description="very short, max 1-sentence justification based strictly on what is visible in the current image.",
     )
     status: Literal["goal_achieved", "not_achieved_yet", "blocked_must_reverse"] = Field(
         ...,

@@ -26,25 +26,61 @@ class AIBrainNode(Node):
         self.IP_SERVER = "192.168.100.18"
         self.remote_client = Client(host=f"http://{self.IP_SERVER}:11434")
         self.MODEL_BRAIN = 'SpeakLeash/bielik-11b-v3.0-instruct:Q4_K_M'
-        
-        self.NUM_CTX = 16384 
+
+        self.MODEL_LFM = 'lfm3-vl:2b'
+        self.MODEL_QWEN = 'qwen3-vl:8b'
+
+        self.NUM_CTX = 16384
         self.TOKEN_THRESHOLD = int(self.NUM_CTX * 0.85)
         self.ENABLE_THINKING = False
 
-        print("\n=== LARRY AI BRAIN ===")
+        print("\n=== LARRY EJAJ  ===")
         user_goal = input("1. Podaj cel robota: ")
-        print("\nDostępne modele wizyjne:\n  1 - lfm3-vl:2b (kierunki)\n  2 - qwen3-vl:8b (narzędzia JSON)")
-        model_choice = input("2. Wybierz model (1 lub 2): ").strip()
+        print(
+            "\nDostępne modele wizyjne:\n"
+            f"  1 - {self.MODEL_LFM} (LFM decyzyjny)\n"
+            f"  2 - {self.MODEL_QWEN} (Qwen - narzędzia JSON + walidator)\n"
+            f"  3 - {self.MODEL_LFM} (LFM ogólny - narzędzia JSON + walidator)"
+        )
 
-        self.is_qwen = (model_choice == "2")
-        self.MODEL_VISION = 'qwen3-vl:8b' if self.is_qwen else 'lfm3-vl:2b'
+        model_choice = ""
+        while model_choice not in ("1", "2", "3"):
+            model_choice = input("2. Wybierz opcję (1, 2 lub 3): ").strip()
 
-        if self.is_qwen:
+        if model_choice == "2":
+            self.MODEL_VISION = self.MODEL_QWEN
+            self.use_tools = True
+        elif model_choice == "3":
+            self.MODEL_VISION = self.MODEL_LFM
+            self.use_tools = True
+        else:
+            self.MODEL_VISION = self.MODEL_LFM
+            self.use_tools = False
+
+        # Sprawdzenie capabilities modelu na serwerze Ollama
+        try:
+            model_info = self.remote_client.show(self.MODEL_VISION)
+            caps = getattr(model_info, 'capabilities', None) or []
+        except Exception:
+            caps = []
+
+        self.supports_thinking = 'thinking' in caps
+        self.supports_tools = 'tools' in caps
+
+        if self.use_tools and not self.supports_tools:
+            self.get_logger().warning(
+                f"Uwaga: model {self.MODEL_VISION} nie zgłasza 'tools' w capabilities ({caps})!"
+            )
+
+        if self.use_tools:
             self.system_prompt = (
                 "You are the brain of a mobile robot on an obstacle course. "
                 "The image comes from a camera mounted directly on top of the robot looking forward. "
-                "Analyze each new camera frame and ALWAYS respond by calling either `move_robot` or `stop_robot`. "
-                "Choose velocity and duration carefully based on free space and obstacles ahead."
+                "Analyze each new camera frame together with the visual validator report and ALWAYS respond "
+                "by calling either `move_robot` or `stop_robot`. "
+                "Call `stop_robot` ONLY when the validator confirms 'goal_achieved' and you see the goal reached. "
+                "If the validator reports 'blocked_must_reverse', reverse (negative linear_x) and turn away. "
+                "If 'not_achieved_yet', explore or approach the target."
             )
         else:
             self.system_prompt = (
@@ -53,6 +89,7 @@ class AIBrainNode(Node):
                 "The image is gathered from a camera mounted directly on top of the robot."
             )
 
+        self.raw_goal = ""
         self.strict_vision_prompt = self.setup_brain(user_goal)
         self.history = [{'role': 'system', 'content': self.system_prompt}]
 
@@ -63,14 +100,13 @@ class AIBrainNode(Node):
 
         self.latest_frame = None
         self.is_thinking = False
+        self.mission_finished = False
 
-        mode_name = "TOOLS (JSON)" if self.is_qwen else "DISCRETE (1 słowo)"
+        mode_name = "TOOLS (JSON) + VALIDATOR" if self.use_tools else "DISCRETE (1 słowo)"
         self.get_logger().info(
             f"Mózg gotowy [{self.MODEL_VISION} | {mode_name}], limit pamięci: {self.NUM_CTX} tokenów. "
             "Czekam na sygnał gotowości od sterownika..."
         )
-
-        self.mission_finished = False
 
     def setup_brain(self, polish_goal):
         print("\nBielik tłumaczy...")
@@ -91,21 +127,21 @@ class AIBrainNode(Node):
             keep_alive=0
         )
         brain_data = json.loads(brain_response.message.content)
-        base_prompt = brain_data["vision_prompt"]
+        self.raw_goal = brain_data["vision_prompt"].strip()
 
-        if self.is_qwen:
+        if self.use_tools:
             final_prompt = (
-                f"Goal: {base_prompt}. Inspect the current camera image and call `move_robot` "
+                f"Goal: {self.raw_goal}. Inspect the current camera image and call `move_robot` "
                 "with appropriate linear_x, angular_z, and duration, or call `stop_robot`."
             )
         else:
             final_prompt = (
-                f"Goal: {base_prompt}. Output exactly one word: DRIVE, STOP, LEFT, RIGHT."
+                f"Goal: {self.raw_goal}. Output exactly one word: DRIVE, STOP, LEFT, RIGHT."
             )
 
         print("\n" + "=" * 50)
-        print("[BIELIK] PRZETŁUMACZONY PROMPT:")
-        print(f"{final_prompt}")
+        print(f"[BIELIK] CZYSTY CEL DLA WALIDATORA: '{self.raw_goal}'")
+        print(f"[BIELIK] PROMPT DLA MODELU:        '{final_prompt}'")
         print("=" * 50 + "\n")
 
         return final_prompt
@@ -128,6 +164,38 @@ class AIBrainNode(Node):
             else:
                 self.get_logger().warning("Robot zatrzymany, ale brak ramki wideo!")
 
+    def assess_current_frame(self, img_bytes: bytes):
+        """Bezstanowa ocena bieżącej klatki (3 stany) na tej samej instancji modelu."""
+        try:
+            validator_kwargs = {
+                "model": self.MODEL_VISION,
+                "messages": [
+                    {"role": "system", "content": VALIDATOR_SYSTEM_PROMPT},
+                    {
+                        "role": "user",
+                        "content": f"Exact goal to evaluate: {self.raw_goal}",
+                        "images": [img_bytes],
+                    },
+                ],
+                "format": ValidatorAssessment.model_json_schema(),
+                "options": {
+                    "temperature": 0.1,
+                    "num_predict": 3272,
+                    "num_ctx": self.NUM_CTX,
+                    "num_gpu": 99,
+                },
+            }
+            if self.supports_thinking:
+                validator_kwargs["think"] = False
+
+            response = self.remote_client.chat(**validator_kwargs)
+            assessment = ValidatorAssessment.model_validate_json(response.message.content.strip())
+            self.get_logger().info(f"[WALIDATOR] status={assessment.status} | {assessment.reason}")
+            return assessment
+        except Exception as e:
+            self.get_logger().warning(f"[WALIDATOR] Błąd oceny klatki (pomijam): {e}")
+            return None
+
     def cleanup_history(self, total_tokens):
         images_count = sum(1 for msg in self.history if isinstance(msg, dict) and 'images' in msg)
         self.get_logger().info(
@@ -137,15 +205,21 @@ class AIBrainNode(Node):
         if total_tokens <= self.TOKEN_THRESHOLD:
             return
 
-        # 1. Najpierw usuwamy najstarszy obraz, zostawiając tekst i historię decyzji
+        # 1. Usuwamy paczkę 4 najstarszych obrazów naraz, żeby nie niszczyć KV cache co turę
+        removed_images = 0
         for msg in self.history[1:]:
             if isinstance(msg, dict) and 'images' in msg:
                 del msg['images']
-                self.get_logger().warning(
-                    f"[Pamięć] Przekroczono próg {self.TOKEN_THRESHOLD} tokenów ({total_tokens}). "
-                    "Usunięto najstarszy obraz z historii."
-                )
-                return
+                removed_images += 1
+                if removed_images >= 4:
+                    break
+
+        if removed_images > 0:
+            self.get_logger().warning(
+                f"[Pamięć] Przekroczono próg {self.TOKEN_THRESHOLD} tokenów ({total_tokens}). "
+                f"Usunięto {removed_images} najstarszych obrazów z historii."
+            )
+            return
 
         # 2. Jeśli nie ma już obrazów, usuwamy całą najstarszą turę (user + assistant + ewentualne tool)
         if len(self.history) > 4:
@@ -153,7 +227,6 @@ class AIBrainNode(Node):
             while end_idx < len(self.history) and self.history[end_idx].get('role') != 'user':
                 end_idx += 1
 
-            # Zostawiamy przynajmniej system prompt + ostatnią turę
             if end_idx < len(self.history):
                 del self.history[1:end_idx]
                 self.get_logger().warning(
@@ -168,9 +241,22 @@ class AIBrainNode(Node):
             return
 
         img_bytes = buffer.tobytes()
+
+        # 1. Najpierw klatka trafia do bezstanowego walidatora (w trybie narzędziowym: Qwen i LFM ogólny)
+        prompt_for_turn = self.strict_vision_prompt
+        if self.use_tools:
+            assessment = self.assess_current_frame(img_bytes)
+            if assessment is not None:
+                prompt_for_turn = (
+                    f"{self.strict_vision_prompt}\n"
+                    f"Validator assessment of current frame: "
+                    f"status='{assessment.status}' - {assessment.reason}"
+                )
+
+        history_len_before = len(self.history)
         user_message = {
             'role': 'user',
-            'content': self.strict_vision_prompt,
+            'content': prompt_for_turn,
             'images': [img_bytes]
         }
         self.history.append(user_message)
@@ -180,31 +266,33 @@ class AIBrainNode(Node):
                 "model": self.MODEL_VISION,
                 "messages": self.history,
                 "options": {
-                    "temperature": 0.5,
+                    "temperature": 0.35,
                     "repeat_penalty": 1.1,
+                    "num_predict": 3272,
                     "num_ctx": self.NUM_CTX,
                     "num_gpu": 99
                 }
             }
 
-            if self.is_qwen:
+            if self.use_tools:
                 chat_kwargs["tools"] = ROBOT_TOOLS
-                chat_kwargs["think"] = self.ENABLE_THINKING
+                if self.supports_thinking:
+                    chat_kwargs["think"] = self.ENABLE_THINKING
 
+            # 2. Następnie klatka + podstawowy prompt + odpowiedź walidatora trafiają do głównego modelu
             vision_response = self.remote_client.chat(**chat_kwargs)
 
             prompt_tokens = getattr(vision_response, 'prompt_eval_count', 0) or 0
             eval_tokens = getattr(vision_response, 'eval_count', 0) or 0
             total_tokens = prompt_tokens + eval_tokens
 
-            # Konwersja odpowiedzi na dict dla spójności z cleanup_history
             assistant_msg = vision_response.message.model_dump(exclude_none=True)
             self.history.append(assistant_msg)
 
-            if self.is_qwen:
-                cmd_payload = self._handle_qwen_response(vision_response.message)
+            if self.use_tools:
+                cmd_payload = self._handle_tool_response(vision_response.message)
             else:
-                cmd_payload = self._handle_lfm_response(vision_response.message)
+                cmd_payload = self._handle_discrete_response(vision_response.message)
 
             self.cleanup_history(total_tokens)
 
@@ -213,14 +301,13 @@ class AIBrainNode(Node):
             self.publisher_.publish(msg)
 
         except Exception as e:
-            if self.history and self.history[-1] is user_message:
-                self.history.pop()
+            del self.history[history_len_before:]
             self.get_logger().error(f"Ollama error: {e}")
 
         finally:
             self.is_thinking = False
 
-    def _handle_qwen_response(self, message):
+    def _handle_tool_response(self, message):
         tool_calls = getattr(message, 'tool_calls', None)
 
         print("\n" + "-" * 50)
@@ -236,9 +323,10 @@ class AIBrainNode(Node):
 
             if func_name == "stop_robot" and cmd_payload.get("action") == "stop":
                 self.mission_finished = True
-                self.get_logger().info("Misja zakończona przez Qwena (stop_robot). Wstrzymuję dalszą analizę.")
+                self.get_logger().info(
+                    f"Misja zakończona przez {self.MODEL_VISION} (stop_robot). Wstrzymuję dalszą analizę."
+                )
 
-            # Zapisujemy wynik narzędzia w historii, żeby Qwen widział rezultat w kolejnym kroku
             self.history.append({
                 'role': 'tool',
                 'tool_name': func_name,
@@ -249,17 +337,17 @@ class AIBrainNode(Node):
         raw_text = (message.content or "").strip()
         print(f"[{self.MODEL_VISION}] BRAK TOOL CALL! Tekst: '{raw_text}'")
         print("-" * 50)
-        self.get_logger().warning("Qwen nie wywołał żadnego narzędzia – zatrzymuję robota.")
+        self.get_logger().warning(f"{self.MODEL_VISION} nie wywołał żadnego narzędzia – zatrzymuję robota.")
         return {"action": "stop"}
 
-    def _handle_lfm_response(self, message):
+    def _handle_discrete_response(self, message):
         raw_output = (message.content or "").strip().upper()
         print("\n" + "-" * 50)
         print(f"[{self.MODEL_VISION}] RAW OUTPUT: '{raw_output}'")
         print("-" * 50)
 
         cmd_payload, decision = build_lfm_command(raw_output)
-        self.get_logger().info(f"[LFM] Decyzja: {decision} -> {cmd_payload}")
+        self.get_logger().info(f"[DISCRETE] Decyzja: {decision} -> {cmd_payload}")
         return cmd_payload
 
 
@@ -271,7 +359,6 @@ def main(args=None):
     while node.latest_frame is None and time.time() < timeout:
         rclpy.spin_once(node, timeout_sec=0.1)
 
-    # Sygnał startowy w nowym formacie JSON, żeby sterownik odpowiedział STOPPED
     msg = String()
     msg.data = json.dumps({"action": "stop"})
     node.publisher_.publish(msg)
