@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 import json
-from typing import Any, Dict, Tuple
+from typing import Any, Literal, Dict, Tuple
 from pydantic import BaseModel, Field, ValidationError
 
 # Wspólne limity bezpieczeństwa (spójne ze sterownikiem robot_driver.py)
@@ -165,3 +165,29 @@ def build_lfm_command(raw_output: str) -> Tuple[Dict[str, Any], str]:
                 break
 
     return lfm_map[decision], decision
+
+
+VALIDATOR_SYSTEM_PROMPT = (
+    "You are a stateless visual goal validator for a mobile robot. "
+    "Evaluate ONLY the single current camera image against the exact goal.\n"
+    "Choose strictly one of 3 statuses:\n"
+    "1. 'goal_achieved': The exact goal is ALREADY completed right now in this frame "
+    "(for example, if the goal is 'park next to the tree', the robot must already be right next to the tree—"
+    "merely seeing the tree in the distance is NOT enough!).\n"
+    "2. 'blocked_must_reverse': The view is blocked up close by a wall, vehicle, or obstacle, "
+    "meaning the robot is stuck and must reverse.\n"
+    "3. 'not_achieved_yet': The goal is not completed yet (target is not visible, or target is visible far away "
+    "and the robot still needs to drive closer or maneuver)."
+)
+
+
+class ValidatorAssessment(BaseModel):
+    reason: str = Field(
+        ...,
+        min_length=5,
+        description="Brief 1-sentence justification based strictly on what is visible in the current image.",
+    )
+    status: Literal["goal_achieved", "not_achieved_yet", "blocked_must_reverse"] = Field(
+        ...,
+        description="Current mission status based strictly on this single image and the exact goal.",
+    )
