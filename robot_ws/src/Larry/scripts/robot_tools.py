@@ -11,6 +11,11 @@ MAX_DURATION = 3.0
 
 
 class MoveRobotArgs(BaseModel):
+    reason: str = Field(
+        ...,
+        min_length=3,
+        description="Short explanation of what you have seen in last frames what do you  see in the image and what parameter will you choose and why.",
+    )
     linear_x: float = Field(
         ...,
         ge=-MAX_LINEAR_SPEED,
@@ -35,11 +40,7 @@ class MoveRobotArgs(BaseModel):
         le=MAX_DURATION,
         description=f"Movement duration in seconds (range {MIN_DURATION} to {MAX_DURATION}).",
     )
-    reason: str = Field(
-        ...,
-        min_length=3,
-        description="Short explanation of what you see in the image and why you chose these parameters.",
-    )
+
 
 
 class StopRobotArgs(BaseModel):

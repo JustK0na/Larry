@@ -40,12 +40,14 @@ def generate_launch_description():
             # Prędkość (ROS 2 -> Gazebo)
             '/cmd_vel@geometry_msgs/msg/Twist@gz.msgs.Twist',
             # Odometria (Gazebo -> ROS 2)
+            '/model/larry/tf@tf2_msgs/msg/TFMessage[gz.msgs.Pose_V',
             '/model/larry/odometry@nav_msgs/msg/Odometry[gz.msgs.Odometry',
             '/camera/image_raw@sensor_msgs/msg/Image[gz.msgs.Image',
         ],
         remappings=[
             # Zmiana długiej nazwy z Gazebo na standardowe /odom w ROS 2
             ('/model/larry/odometry', '/odom'),
+            ('/model/larry/tf', '/tf'),
         ],
         output='screen'
     )
