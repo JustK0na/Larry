@@ -195,3 +195,42 @@ class ValidatorAssessment(BaseModel):
         ...,
         description="Current mission status based strictly on this single image and the exact goal.",
     )
+
+
+DESCRIBER_SYSTEM_PROMPT = (
+    "You are a stateless visual scene describer for a mobile robot navigating outdoors. "
+    "Evaluate ONLY the single current forward-facing camera image so a text-only planner can steer without seeing it.\n"
+    "Use relative distances (very close, close, medium, far) and horizontal positions (left, center, right).\n"
+    "Remember: the robot cannot see its own body, so any surface or plain color filling the view is a foreign obstacle up close.\n"
+    'Return ONLY a JSON object with exactly 3 keys ("target_info", "surroundings", "drivable_path"), '
+    "keeping each value to 1 short factual sentence:\n"
+    '- "target_info": whether the exact goal target is visible, its bearing (left/center/right), and relative distance.\n'
+    '- "surroundings": key vehicles (with colors), buildings, road markings, sidewalks, and trees on LEFT, CENTER, and RIGHT.\n'
+    '- "drivable_path": clearest open direction to drive/turn and any immediate obstacle very close ahead.'
+)
+
+
+class SceneDescription(BaseModel):
+    target_info: str = Field(
+        ...,
+        min_length=5,
+        description="1 short sentence: is the exact goal target visible? State bearing (left/center/right) and relative distance (very close/close/medium/far).",
+    )
+    surroundings: str = Field(
+        ...,
+        min_length=5,
+        description="1 short sentence: key objects, vehicles (with colors), buildings, road markings, and trees on LEFT, CENTER, and RIGHT with relative distances.",
+    )
+    drivable_path: str = Field(
+        ...,
+        min_length=5,
+        description="1 short sentence: clearest open direction to drive/turn and any immediate obstacle very close ahead.",
+    )
+
+
+def format_scene_description(desc: SceneDescription) -> str:
+    return (
+        f"Target: {desc.target_info}\n"
+        f"Surroundings (L/C/R): {desc.surroundings}\n"
+        f"Drivable path & hazards: {desc.drivable_path}"
+    )

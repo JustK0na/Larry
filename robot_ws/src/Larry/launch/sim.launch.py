@@ -13,8 +13,12 @@ def generate_launch_description():
     xacro_file = os.path.join(pkg_share, 'urdf', 'larry_bot.urdf.xacro')
     robot_desc = xacro.process_file(xacro_file).toxml()
 
-    # Ścieżka do Twojego skopiowanego pliku świata
-    world_file = os.path.join(pkg_share, 'worlds', 'parking.sdf')
+    # --- Wybór świata i punktu startowego (zakomentuj/odkomentuj aby przełączyć) ---
+    # world_file = os.path.join(pkg_share, 'worlds', 'parking.sdf')
+    # spawn_args = ['-name', 'larry', '-string', robot_desc, '-x', '0.0', '-y', '0.0', '-z', '0.45', '-Y', '0.0']
+
+    world_file = os.path.join(pkg_share, 'worlds', 'simple_city_harmonic.sdf')
+    spawn_args = ['-name', 'larry', '-string', robot_desc, '-x', '45.0', '-y', '-18.0', '-z', '5.46', '-Y', '1.57']
 
     # Wywołanie domyślnego skryptu startowego Gazebo
     gazebo = IncludeLaunchDescription(
@@ -28,7 +32,7 @@ def generate_launch_description():
     spawn_robot = Node(
         package='ros_gz_sim',
         executable='create',
-        arguments=['-name', 'larry', '-string', robot_desc, '-z', '0.15'],
+        arguments=spawn_args,
         output='screen'
     )
     ros_gz_bridge = Node (

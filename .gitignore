@@ -39,3 +39,7 @@ cmake_install.cmake
 videos/
 *.mp4
 
+# --- External cloned Gazebo worlds ---
+robot_ws/src/Larry/worlds/citysim/
+
+

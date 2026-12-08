@@ -1,113 +1,116 @@
 <?xml version="1.0" ?>
 
 <robot name="larry" xmlns:xacro="http://ros.org/wiki/xacro">
-  <!-- Baza -->
+  <!-- Baza (skala 3x: 1.2 x 0.6 x 0.3 m, masa 27 kg, dokładny tensor bezwładności prostopadłościanu) -->
   <link name="base_link">
     <visual>
       <geometry>
-	<box size="0.4 0.2 0.1" />
+        <box size="1.2 0.6 0.3" />
       </geometry>
       <material name="green">
-	<color rgba="0.2 0.8 0.2 1.0"/>
+        <color rgba="0.2 0.8 0.2 1.0"/>
       </material>
     </visual>
     <collision>
       <geometry>
-	<box size="0.4 0.2 0.1" />
+        <box size="1.2 0.6 0.3" />
       </geometry>
     </collision>
     <inertial>
-      <mass value="1.0"/>
-      <inertia ixx="0.008" ixy="0.0" ixz="0.0" iyy="0.028" iyz="0.0" izz="0.033"/>
+      <mass value="27.0"/>
+      <inertia ixx="1.0125" ixy="0.0" ixz="0.0" iyy="3.4425" iyz="0.0" izz="4.0500"/>
     </inertial>
   </link>
 
+  <!-- Lewe koło (skala 3x: r=0.3 m, l=0.3 m, kolizja l=0.15 m, masa 2.7 kg) -->
   <link name="left_wheel">
     <visual>
       <geometry>
-	<cylinder radius="0.1" length="0.1" />
+        <cylinder radius="0.3" length="0.3" />
       </geometry>
       <material name="black">
-	<color rgba="0.1 0.1 0.1 1.0"/>
+        <color rgba="0.1 0.1 0.1 1.0"/>
       </material>
     </visual>
     <collision>
       <geometry>
-	<cylinder radius="0.1" length="0.05" />
+        <cylinder radius="0.3" length="0.15" />
       </geometry>
     </collision>
     <inertial>
-      <mass value="0.1"/>
-      <inertia ixx="0.001" ixy="0.0" ixz="0.0" iyy="0.001" iyz="0.0" izz="0.001"/>
+      <mass value="2.7"/>
+      <inertia ixx="0.0810" ixy="0.0" ixz="0.0" iyy="0.0810" iyz="0.0" izz="0.1215"/>
     </inertial>
   </link>
   <joint name="left_wheel_joint" type="continuous">
     <parent link="base_link"/>
     <child link="left_wheel"/>
-    <origin xyz="0.1 0.12 -0.05" rpy="-1.5707 0 0"/>
+    <origin xyz="0.3 0.36 -0.15" rpy="-1.5707 0 0"/>
     <axis xyz="0 0 1"/>
   </joint>
-  
+
+  <!-- Prawe koło (skala 3x: r=0.3 m, l=0.3 m, kolizja l=0.15 m, masa 2.7 kg) -->
   <link name="right_wheel">
     <visual>
       <geometry>
-	<cylinder radius="0.1" length="0.1" />
+        <cylinder radius="0.3" length="0.3" />
       </geometry>
       <material name="black">
-	<color rgba="0.1 0.1 0.1 1.0"/>
+        <color rgba="0.1 0.1 0.1 1.0"/>
       </material>
     </visual>
     <collision>
       <geometry>
-	<cylinder radius="0.1" length="0.05" />
+        <cylinder radius="0.3" length="0.15" />
       </geometry>
     </collision>
     <inertial>
-      <mass value="0.1"/>
-      <inertia ixx="0.001" ixy="0.0" ixz="0.0" iyy="0.001" iyz="0.0" izz="0.001"/>
+      <mass value="2.7"/>
+      <inertia ixx="0.0810" ixy="0.0" ixz="0.0" iyy="0.0810" iyz="0.0" izz="0.1215"/>
     </inertial>
   </link>
   <joint name="right_wheel_joint" type="continuous">
     <parent link="base_link"/>
     <child link="right_wheel"/>
-    <origin xyz="0.1 -0.12 -0.05" rpy="-1.5707 0 0"/>
+    <origin xyz="0.3 -0.36 -0.15" rpy="-1.5707 0 0"/>
     <axis xyz="0 0 1"/>
   </joint>
 
+  <!-- Koło podporowe (skala 3x: r=0.3 m, masa 2.7 kg) -->
   <link name="caster">
     <visual>
       <geometry>
-	<sphere radius="0.1" />
+        <sphere radius="0.3" />
       </geometry>
       <material name="black">
-	<color rgba="0.1 0.1 0.1 1.0"/>
+        <color rgba="0.1 0.1 0.1 1.0"/>
       </material>
     </visual>
     <collision>
       <geometry>
-	<sphere radius="0.1" />
+        <sphere radius="0.3" />
       </geometry>
     </collision>
     <inertial>
-      <mass value="0.1"/>
-      <inertia ixx="0.0001" ixy="0.0" ixz="0.0" iyy="0.0001" iyz="0.0" izz="0.0001"/>
+      <mass value="2.7"/>
+      <inertia ixx="0.0972" ixy="0.0" ixz="0.0" iyy="0.0972" iyz="0.0" izz="0.0972"/>
     </inertial>
   </link>
   <joint name="caster_wheel_joint" type="fixed">
     <parent link="base_link"/>
     <child link="caster"/>
-    <origin xyz="-0.15 0 -0.05" rpy="-1.5707 0 0"/>
+    <origin xyz="-0.45 0 -0.15" rpy="-1.5707 0 0"/>
   </joint>
   <gazebo reference="caster">
     <mu1>0.0</mu1>
     <mu2>0.0</mu2>
   </gazebo>
 
-
+  <!-- Kamera (skala 3x: 0.15^3 m, masa 1.35 kg, wysokość soczewki ~0.675 m nad ziemią) -->
   <link name="camera_link">
     <visual>
       <geometry>
-        <box size="0.05 0.05 0.05" />
+        <box size="0.15 0.15 0.15" />
       </geometry>
       <material name="blue">
         <color rgba="0.0 0.0 0.8 1.0"/>
@@ -115,41 +118,39 @@
     </visual>
     <collision>
       <geometry>
-        <box size="0.05 0.05 0.05" />
+        <box size="0.15 0.15 0.15" />
       </geometry>
     </collision>
     <inertial>
-      <mass value="0.05"/>
-      <inertia ixx="0.00002" ixy="0.0" ixz="0.0" iyy="0.00002" iyz="0.0" izz="0.00002"/>
+      <mass value="1.35"/>
+      <inertia ixx="0.00506" ixy="0.0" ixz="0.0" iyy="0.00506" iyz="0.0" izz="0.00506"/>
     </inertial>
   </link>
 
   <joint name="camera_joint" type="fixed">
     <parent link="base_link"/>
     <child link="camera_link"/>
-    <origin xyz="0.18 0.0 0.075" rpy="0 0 0"/>
+    <origin xyz="0.54 0.0 0.225" rpy="0 0 0"/>
   </joint>
-
 
   <gazebo>
     <plugin filename="gz-sim-diff-drive-system" name="gz::sim::systems::DiffDrive">
       <left_joint>left_wheel_joint</left_joint>
       <right_joint>right_wheel_joint</right_joint>
-      <wheel_separation>0.24</wheel_separation>
-      <wheel_radius>0.1</wheel_radius>
+      <wheel_separation>0.72</wheel_separation>
+      <wheel_radius>0.3</wheel_radius>
       <topic>cmd_vel</topic>
     </plugin>
   </gazebo>
-
 
   <gazebo reference="camera_link">
     <sensor name="robot_camera" type="camera">
       <pose>0 0 0 0 0 0</pose>
       <visualize>true</visualize>
-      <update_rate>10.0</update_rate> 
+      <update_rate>5.0</update_rate>
       <topic>camera/image_raw</topic>
       <camera>
-        <horizontal_fov>1.0</horizontal_fov> 
+        <horizontal_fov>1.0</horizontal_fov>
         <image>
           <width>640</width>
           <height>480</height>
@@ -162,6 +163,4 @@
       </camera>
     </sensor>
   </gazebo>
-  
-  
 </robot>

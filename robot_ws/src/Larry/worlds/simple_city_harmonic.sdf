@@ -1,0 +1,3075 @@
+<?xml version="1.0" ?>
+<sdf version="1.10">
+  <world name="simple_city_harmonic">
+    <physics name="2ms" type="ignored">
+      <max_step_size>0.002</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+      <real_time_update_rate>500</real_time_update_rate>
+    </physics>
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+    <plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+    <gravity>0 0 -9.8</gravity>
+    <atmosphere type="adiabatic"/>
+    <scene>
+      <ambient>0.55 0.55 0.58 1</ambient>
+      <background>0.62 0.78 0.94 1</background>
+      <shadows>false</shadows>
+      <grid>false</grid>
+      <sky>
+        <clouds>
+          <speed>1</speed>
+        </clouds>
+      </sky>
+    </scene>
+    <light type="directional" name="sun">
+      <cast_shadows>false</cast_shadows>
+      <pose>0 0 100 0 0 0</pose>
+      <diffuse>0.95 0.93 0.88 1</diffuse>
+      <specular>0.25 0.25 0.25 1</specular>
+      <direction>-0.45 0.25 -0.85</direction>
+    </light>
+    <model name="city_ground">
+      <static>true</static>
+      <pose>45.0 0.0 5.01 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <plane>
+              <normal>0 0 1</normal>
+              <size>500 500</size>
+            </plane>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <plane>
+              <normal>0 0 1</normal>
+              <size>500 500</size>
+            </plane>
+          </geometry>
+          <material>
+            <ambient>0.32 0.42 0.26 1</ambient>
+            <diffuse>0.35 0.46 0.28 1</diffuse>
+            <specular>0.05 0.05 0.05 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="road_y_3">
+      <static>true</static>
+      <pose>45.000 0.000 5.0160 0 0 1.570796</pose>
+      <link name="link">
+        <visual name="asphalt">
+          <pose>0 0 0 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>106.000 7.400 0.01</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.18 0.18 0.20 1</ambient>
+            <diffuse>0.18 0.18 0.20 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <visual name="edge_left">
+          <pose>0 3.450 0.006 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>106.000 0.14 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.90 0.90 0.90 1</ambient>
+            <diffuse>0.90 0.90 0.90 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <visual name="edge_right">
+          <pose>0 -3.450 0.006 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>106.000 0.14 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.90 0.90 0.90 1</ambient>
+            <diffuse>0.90 0.90 0.90 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <visual name="dash_0">
+          <pose>-49.500 0 0.007 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>3.00 0.16 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.95 0.78 0.12 1</ambient>
+            <diffuse>0.95 0.78 0.12 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <visual name="dash_1">
+          <pose>-43.500 0 0.007 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>3.00 0.16 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.95 0.78 0.12 1</ambient>
+            <diffuse>0.95 0.78 0.12 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <visual name="dash_2">
+          <pose>-37.500 0 0.007 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>3.00 0.16 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.95 0.78 0.12 1</ambient>
+            <diffuse>0.95 0.78 0.12 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <visual name="dash_3">
+          <pose>-31.500 0 0.007 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>3.00 0.16 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.95 0.78 0.12 1</ambient>
+            <diffuse>0.95 0.78 0.12 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <visual name="dash_4">
+          <pose>-25.500 0 0.007 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>3.00 0.16 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.95 0.78 0.12 1</ambient>
+            <diffuse>0.95 0.78 0.12 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <visual name="dash_5">
+          <pose>-19.500 0 0.007 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>3.00 0.16 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.95 0.78 0.12 1</ambient>
+            <diffuse>0.95 0.78 0.12 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <visual name="dash_6">
+          <pose>-13.500 0 0.007 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>3.00 0.16 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.95 0.78 0.12 1</ambient>
+            <diffuse>0.95 0.78 0.12 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <visual name="dash_7">
+          <pose>-7.500 0 0.007 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>3.00 0.16 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.95 0.78 0.12 1</ambient>
+            <diffuse>0.95 0.78 0.12 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <visual name="dash_8">
+          <pose>-1.500 0 0.007 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>3.00 0.16 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.95 0.78 0.12 1</ambient>
+            <diffuse>0.95 0.78 0.12 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <visual name="dash_9">
+          <pose>4.500 0 0.007 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>3.00 0.16 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.95 0.78 0.12 1</ambient>
+            <diffuse>0.95 0.78 0.12 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <visual name="dash_10">
+          <pose>10.500 0 0.007 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>3.00 0.16 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.95 0.78 0.12 1</ambient>
+            <diffuse>0.95 0.78 0.12 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <visual name="dash_11">
+          <pose>16.500 0 0.007 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>3.00 0.16 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.95 0.78 0.12 1</ambient>
+            <diffuse>0.95 0.78 0.12 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <visual name="dash_12">
+          <pose>22.500 0 0.007 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>3.00 0.16 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.95 0.78 0.12 1</ambient>
+            <diffuse>0.95 0.78 0.12 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <visual name="dash_13">
+          <pose>28.500 0 0.007 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>3.00 0.16 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.95 0.78 0.12 1</ambient>
+            <diffuse>0.95 0.78 0.12 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <visual name="dash_14">
+          <pose>34.500 0 0.007 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>3.00 0.16 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.95 0.78 0.12 1</ambient>
+            <diffuse>0.95 0.78 0.12 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <visual name="dash_15">
+          <pose>40.500 0 0.007 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>3.00 0.16 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.95 0.78 0.12 1</ambient>
+            <diffuse>0.95 0.78 0.12 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <visual name="dash_16">
+          <pose>46.500 0 0.007 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>3.00 0.16 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.95 0.78 0.12 1</ambient>
+            <diffuse>0.95 0.78 0.12 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="road_x_2">
+      <static>true</static>
+      <pose>45.000 -45.000 5.0180 0 0 0.000000</pose>
+      <link name="link">
+        <visual name="asphalt">
+          <pose>0 0 0 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>106.000 8.400 0.01</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.18 0.18 0.20 1</ambient>
+            <diffuse>0.18 0.18 0.20 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <visual name="edge_left">
+          <pose>0 3.950 0.006 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>106.000 0.14 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.90 0.90 0.90 1</ambient>
+            <diffuse>0.90 0.90 0.90 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <visual name="edge_right">
+          <pose>0 -3.950 0.006 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>106.000 0.14 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.90 0.90 0.90 1</ambient>
+            <diffuse>0.90 0.90 0.90 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <visual name="dash_0">
+          <pose>-49.500 0 0.007 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>3.00 0.16 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.95 0.78 0.12 1</ambient>
+            <diffuse>0.95 0.78 0.12 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <visual name="dash_1">
+          <pose>-43.500 0 0.007 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>3.00 0.16 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.95 0.78 0.12 1</ambient>
+            <diffuse>0.95 0.78 0.12 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <visual name="dash_2">
+          <pose>-37.500 0 0.007 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>3.00 0.16 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.95 0.78 0.12 1</ambient>
+            <diffuse>0.95 0.78 0.12 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <visual name="dash_3">
+          <pose>-31.500 0 0.007 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>3.00 0.16 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.95 0.78 0.12 1</ambient>
+            <diffuse>0.95 0.78 0.12 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <visual name="dash_4">
+          <pose>-25.500 0 0.007 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>3.00 0.16 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.95 0.78 0.12 1</ambient>
+            <diffuse>0.95 0.78 0.12 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <visual name="dash_5">
+          <pose>-19.500 0 0.007 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>3.00 0.16 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.95 0.78 0.12 1</ambient>
+            <diffuse>0.95 0.78 0.12 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <visual name="dash_6">
+          <pose>-13.500 0 0.007 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>3.00 0.16 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.95 0.78 0.12 1</ambient>
+            <diffuse>0.95 0.78 0.12 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <visual name="dash_7">
+          <pose>-7.500 0 0.007 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>3.00 0.16 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.95 0.78 0.12 1</ambient>
+            <diffuse>0.95 0.78 0.12 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <visual name="dash_8">
+          <pose>-1.500 0 0.007 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>3.00 0.16 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.95 0.78 0.12 1</ambient>
+            <diffuse>0.95 0.78 0.12 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <visual name="dash_9">
+          <pose>4.500 0 0.007 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>3.00 0.16 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.95 0.78 0.12 1</ambient>
+            <diffuse>0.95 0.78 0.12 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <visual name="dash_10">
+          <pose>10.500 0 0.007 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>3.00 0.16 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.95 0.78 0.12 1</ambient>
+            <diffuse>0.95 0.78 0.12 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <visual name="dash_11">
+          <pose>16.500 0 0.007 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>3.00 0.16 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.95 0.78 0.12 1</ambient>
+            <diffuse>0.95 0.78 0.12 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <visual name="dash_12">
+          <pose>22.500 0 0.007 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>3.00 0.16 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.95 0.78 0.12 1</ambient>
+            <diffuse>0.95 0.78 0.12 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <visual name="dash_13">
+          <pose>28.500 0 0.007 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>3.00 0.16 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.95 0.78 0.12 1</ambient>
+            <diffuse>0.95 0.78 0.12 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <visual name="dash_14">
+          <pose>34.500 0 0.007 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>3.00 0.16 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.95 0.78 0.12 1</ambient>
+            <diffuse>0.95 0.78 0.12 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <visual name="dash_15">
+          <pose>40.500 0 0.007 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>3.00 0.16 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.95 0.78 0.12 1</ambient>
+            <diffuse>0.95 0.78 0.12 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <visual name="dash_16">
+          <pose>46.500 0 0.007 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>3.00 0.16 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.95 0.78 0.12 1</ambient>
+            <diffuse>0.95 0.78 0.12 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="road_x_3">
+      <static>true</static>
+      <pose>45.000 0.000 5.0180 0 0 0.000000</pose>
+      <link name="link">
+        <visual name="asphalt">
+          <pose>0 0 0 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>106.000 8.400 0.01</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.18 0.18 0.20 1</ambient>
+            <diffuse>0.18 0.18 0.20 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <visual name="edge_left">
+          <pose>0 3.950 0.006 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>106.000 0.14 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.90 0.90 0.90 1</ambient>
+            <diffuse>0.90 0.90 0.90 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <visual name="edge_right">
+          <pose>0 -3.950 0.006 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>106.000 0.14 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.90 0.90 0.90 1</ambient>
+            <diffuse>0.90 0.90 0.90 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <visual name="dash_0">
+          <pose>-49.500 0 0.007 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>3.00 0.16 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.95 0.78 0.12 1</ambient>
+            <diffuse>0.95 0.78 0.12 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <visual name="dash_1">
+          <pose>-43.500 0 0.007 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>3.00 0.16 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.95 0.78 0.12 1</ambient>
+            <diffuse>0.95 0.78 0.12 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <visual name="dash_2">
+          <pose>-37.500 0 0.007 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>3.00 0.16 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.95 0.78 0.12 1</ambient>
+            <diffuse>0.95 0.78 0.12 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <visual name="dash_3">
+          <pose>-31.500 0 0.007 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>3.00 0.16 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.95 0.78 0.12 1</ambient>
+            <diffuse>0.95 0.78 0.12 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <visual name="dash_4">
+          <pose>-25.500 0 0.007 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>3.00 0.16 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.95 0.78 0.12 1</ambient>
+            <diffuse>0.95 0.78 0.12 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <visual name="dash_5">
+          <pose>-19.500 0 0.007 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>3.00 0.16 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.95 0.78 0.12 1</ambient>
+            <diffuse>0.95 0.78 0.12 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <visual name="dash_6">
+          <pose>-13.500 0 0.007 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>3.00 0.16 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.95 0.78 0.12 1</ambient>
+            <diffuse>0.95 0.78 0.12 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <visual name="dash_7">
+          <pose>-7.500 0 0.007 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>3.00 0.16 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.95 0.78 0.12 1</ambient>
+            <diffuse>0.95 0.78 0.12 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <visual name="dash_8">
+          <pose>-1.500 0 0.007 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>3.00 0.16 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.95 0.78 0.12 1</ambient>
+            <diffuse>0.95 0.78 0.12 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <visual name="dash_9">
+          <pose>4.500 0 0.007 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>3.00 0.16 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.95 0.78 0.12 1</ambient>
+            <diffuse>0.95 0.78 0.12 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <visual name="dash_10">
+          <pose>10.500 0 0.007 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>3.00 0.16 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.95 0.78 0.12 1</ambient>
+            <diffuse>0.95 0.78 0.12 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <visual name="dash_11">
+          <pose>16.500 0 0.007 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>3.00 0.16 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.95 0.78 0.12 1</ambient>
+            <diffuse>0.95 0.78 0.12 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <visual name="dash_12">
+          <pose>22.500 0 0.007 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>3.00 0.16 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.95 0.78 0.12 1</ambient>
+            <diffuse>0.95 0.78 0.12 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <visual name="dash_13">
+          <pose>28.500 0 0.007 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>3.00 0.16 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.95 0.78 0.12 1</ambient>
+            <diffuse>0.95 0.78 0.12 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <visual name="dash_14">
+          <pose>34.500 0 0.007 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>3.00 0.16 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.95 0.78 0.12 1</ambient>
+            <diffuse>0.95 0.78 0.12 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <visual name="dash_15">
+          <pose>40.500 0 0.007 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>3.00 0.16 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.95 0.78 0.12 1</ambient>
+            <diffuse>0.95 0.78 0.12 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <visual name="dash_16">
+          <pose>46.500 0 0.007 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>3.00 0.16 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.95 0.78 0.12 1</ambient>
+            <diffuse>0.95 0.78 0.12 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="road_x_4">
+      <static>true</static>
+      <pose>45.000 45.000 5.0180 0 0 0.000000</pose>
+      <link name="link">
+        <visual name="asphalt">
+          <pose>0 0 0 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>106.000 8.400 0.01</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.18 0.18 0.20 1</ambient>
+            <diffuse>0.18 0.18 0.20 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <visual name="edge_left">
+          <pose>0 3.950 0.006 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>106.000 0.14 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.90 0.90 0.90 1</ambient>
+            <diffuse>0.90 0.90 0.90 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <visual name="edge_right">
+          <pose>0 -3.950 0.006 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>106.000 0.14 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.90 0.90 0.90 1</ambient>
+            <diffuse>0.90 0.90 0.90 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <visual name="dash_0">
+          <pose>-49.500 0 0.007 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>3.00 0.16 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.95 0.78 0.12 1</ambient>
+            <diffuse>0.95 0.78 0.12 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <visual name="dash_1">
+          <pose>-43.500 0 0.007 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>3.00 0.16 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.95 0.78 0.12 1</ambient>
+            <diffuse>0.95 0.78 0.12 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <visual name="dash_2">
+          <pose>-37.500 0 0.007 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>3.00 0.16 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.95 0.78 0.12 1</ambient>
+            <diffuse>0.95 0.78 0.12 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <visual name="dash_3">
+          <pose>-31.500 0 0.007 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>3.00 0.16 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.95 0.78 0.12 1</ambient>
+            <diffuse>0.95 0.78 0.12 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <visual name="dash_4">
+          <pose>-25.500 0 0.007 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>3.00 0.16 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.95 0.78 0.12 1</ambient>
+            <diffuse>0.95 0.78 0.12 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <visual name="dash_5">
+          <pose>-19.500 0 0.007 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>3.00 0.16 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.95 0.78 0.12 1</ambient>
+            <diffuse>0.95 0.78 0.12 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <visual name="dash_6">
+          <pose>-13.500 0 0.007 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>3.00 0.16 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.95 0.78 0.12 1</ambient>
+            <diffuse>0.95 0.78 0.12 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <visual name="dash_7">
+          <pose>-7.500 0 0.007 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>3.00 0.16 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.95 0.78 0.12 1</ambient>
+            <diffuse>0.95 0.78 0.12 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <visual name="dash_8">
+          <pose>-1.500 0 0.007 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>3.00 0.16 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.95 0.78 0.12 1</ambient>
+            <diffuse>0.95 0.78 0.12 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <visual name="dash_9">
+          <pose>4.500 0 0.007 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>3.00 0.16 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.95 0.78 0.12 1</ambient>
+            <diffuse>0.95 0.78 0.12 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <visual name="dash_10">
+          <pose>10.500 0 0.007 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>3.00 0.16 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.95 0.78 0.12 1</ambient>
+            <diffuse>0.95 0.78 0.12 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <visual name="dash_11">
+          <pose>16.500 0 0.007 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>3.00 0.16 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.95 0.78 0.12 1</ambient>
+            <diffuse>0.95 0.78 0.12 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <visual name="dash_12">
+          <pose>22.500 0 0.007 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>3.00 0.16 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.95 0.78 0.12 1</ambient>
+            <diffuse>0.95 0.78 0.12 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <visual name="dash_13">
+          <pose>28.500 0 0.007 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>3.00 0.16 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.95 0.78 0.12 1</ambient>
+            <diffuse>0.95 0.78 0.12 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <visual name="dash_14">
+          <pose>34.500 0 0.007 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>3.00 0.16 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.95 0.78 0.12 1</ambient>
+            <diffuse>0.95 0.78 0.12 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <visual name="dash_15">
+          <pose>40.500 0 0.007 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>3.00 0.16 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.95 0.78 0.12 1</ambient>
+            <diffuse>0.95 0.78 0.12 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <visual name="dash_16">
+          <pose>46.500 0 0.007 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>3.00 0.16 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.95 0.78 0.12 1</ambient>
+            <diffuse>0.95 0.78 0.12 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="intersection_crosswalks">
+      <static>true</static>
+      <pose>45.000 0.000 5.0260 0 0 0</pose>
+      <link name="link">
+        <visual name="cw_north_0">
+          <pose>-2.60 5.80 0 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.48 2.4 0.003</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.92 0.92 0.92 1</ambient>
+            <diffuse>0.92 0.92 0.92 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <visual name="cw_north_1">
+          <pose>-1.56 5.80 0 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.48 2.4 0.003</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.92 0.92 0.92 1</ambient>
+            <diffuse>0.92 0.92 0.92 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <visual name="cw_north_2">
+          <pose>-0.52 5.80 0 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.48 2.4 0.003</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.92 0.92 0.92 1</ambient>
+            <diffuse>0.92 0.92 0.92 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <visual name="cw_north_3">
+          <pose>0.52 5.80 0 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.48 2.4 0.003</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.92 0.92 0.92 1</ambient>
+            <diffuse>0.92 0.92 0.92 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <visual name="cw_north_4">
+          <pose>1.56 5.80 0 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.48 2.4 0.003</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.92 0.92 0.92 1</ambient>
+            <diffuse>0.92 0.92 0.92 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <visual name="cw_north_5">
+          <pose>2.60 5.80 0 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.48 2.4 0.003</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.92 0.92 0.92 1</ambient>
+            <diffuse>0.92 0.92 0.92 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <visual name="cw_south_0">
+          <pose>-2.60 -5.80 0 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.48 2.4 0.003</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.92 0.92 0.92 1</ambient>
+            <diffuse>0.92 0.92 0.92 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <visual name="cw_south_1">
+          <pose>-1.56 -5.80 0 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.48 2.4 0.003</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.92 0.92 0.92 1</ambient>
+            <diffuse>0.92 0.92 0.92 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <visual name="cw_south_2">
+          <pose>-0.52 -5.80 0 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.48 2.4 0.003</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.92 0.92 0.92 1</ambient>
+            <diffuse>0.92 0.92 0.92 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <visual name="cw_south_3">
+          <pose>0.52 -5.80 0 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.48 2.4 0.003</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.92 0.92 0.92 1</ambient>
+            <diffuse>0.92 0.92 0.92 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <visual name="cw_south_4">
+          <pose>1.56 -5.80 0 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.48 2.4 0.003</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.92 0.92 0.92 1</ambient>
+            <diffuse>0.92 0.92 0.92 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <visual name="cw_south_5">
+          <pose>2.60 -5.80 0 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.48 2.4 0.003</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.92 0.92 0.92 1</ambient>
+            <diffuse>0.92 0.92 0.92 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <visual name="cw_east_0">
+          <pose>5.40 -3.00 0 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>2.4 0.48 0.003</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.92 0.92 0.92 1</ambient>
+            <diffuse>0.92 0.92 0.92 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <visual name="cw_east_1">
+          <pose>5.40 -1.80 0 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>2.4 0.48 0.003</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.92 0.92 0.92 1</ambient>
+            <diffuse>0.92 0.92 0.92 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <visual name="cw_east_2">
+          <pose>5.40 -0.60 0 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>2.4 0.48 0.003</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.92 0.92 0.92 1</ambient>
+            <diffuse>0.92 0.92 0.92 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <visual name="cw_east_3">
+          <pose>5.40 0.60 0 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>2.4 0.48 0.003</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.92 0.92 0.92 1</ambient>
+            <diffuse>0.92 0.92 0.92 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <visual name="cw_east_4">
+          <pose>5.40 1.80 0 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>2.4 0.48 0.003</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.92 0.92 0.92 1</ambient>
+            <diffuse>0.92 0.92 0.92 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <visual name="cw_east_5">
+          <pose>5.40 3.00 0 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>2.4 0.48 0.003</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.92 0.92 0.92 1</ambient>
+            <diffuse>0.92 0.92 0.92 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <visual name="cw_west_0">
+          <pose>-5.40 -3.00 0 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>2.4 0.48 0.003</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.92 0.92 0.92 1</ambient>
+            <diffuse>0.92 0.92 0.92 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <visual name="cw_west_1">
+          <pose>-5.40 -1.80 0 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>2.4 0.48 0.003</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.92 0.92 0.92 1</ambient>
+            <diffuse>0.92 0.92 0.92 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <visual name="cw_west_2">
+          <pose>-5.40 -0.60 0 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>2.4 0.48 0.003</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.92 0.92 0.92 1</ambient>
+            <diffuse>0.92 0.92 0.92 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <visual name="cw_west_3">
+          <pose>-5.40 0.60 0 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>2.4 0.48 0.003</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.92 0.92 0.92 1</ambient>
+            <diffuse>0.92 0.92 0.92 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <visual name="cw_west_4">
+          <pose>-5.40 1.80 0 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>2.4 0.48 0.003</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.92 0.92 0.92 1</ambient>
+            <diffuse>0.92 0.92 0.92 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <visual name="cw_west_5">
+          <pose>-5.40 3.00 0 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>2.4 0.48 0.003</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.92 0.92 0.92 1</ambient>
+            <diffuse>0.92 0.92 0.92 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="sidewalk_20">
+      <static>true</static>
+      <pose>0 0 5.01 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <polyline>
+              <height>0.15</height>
+              <point>-11.3 -51.2</point>
+              <point>-11.275528258147578 -51.354508497187474</point>
+              <point>-11.204508497187474 -51.49389262614624</point>
+              <point>-11.093892626146237 -51.604508497187474</point>
+              <point>-10.954508497187474 -51.67552825814758</point>
+              <point>-10.8 -51.7</point>
+              <point>40.8 -51.7</point>
+              <point>40.95450849718747 -51.67552825814758</point>
+              <point>41.093892626146236 -51.604508497187474</point>
+              <point>41.20450849718747 -51.49389262614624</point>
+              <point>41.275528258147574 -51.354508497187474</point>
+              <point>41.3 -51.2</point>
+              <point>41.3 -49.2</point>
+              <point>41.275528258147574 -49.04549150281253</point>
+              <point>41.20450849718747 -48.906107373853764</point>
+              <point>41.093892626146236 -48.79549150281253</point>
+              <point>40.95450849718747 -48.724471741852426</point>
+              <point>40.8 -48.7</point>
+              <point>-10.8 -48.7</point>
+              <point>-10.954508497187474 -48.724471741852426</point>
+              <point>-11.093892626146237 -48.79549150281253</point>
+              <point>-11.204508497187474 -48.906107373853764</point>
+              <point>-11.275528258147578 -49.04549150281253</point>
+              <point>-11.3 -49.2</point>
+            </polyline>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <polyline>
+              <height>0.15</height>
+              <point>-11.3 -51.2</point>
+              <point>-11.275528258147578 -51.354508497187474</point>
+              <point>-11.204508497187474 -51.49389262614624</point>
+              <point>-11.093892626146237 -51.604508497187474</point>
+              <point>-10.954508497187474 -51.67552825814758</point>
+              <point>-10.8 -51.7</point>
+              <point>40.8 -51.7</point>
+              <point>40.95450849718747 -51.67552825814758</point>
+              <point>41.093892626146236 -51.604508497187474</point>
+              <point>41.20450849718747 -51.49389262614624</point>
+              <point>41.275528258147574 -51.354508497187474</point>
+              <point>41.3 -51.2</point>
+              <point>41.3 -49.2</point>
+              <point>41.275528258147574 -49.04549150281253</point>
+              <point>41.20450849718747 -48.906107373853764</point>
+              <point>41.093892626146236 -48.79549150281253</point>
+              <point>40.95450849718747 -48.724471741852426</point>
+              <point>40.8 -48.7</point>
+              <point>-10.8 -48.7</point>
+              <point>-10.954508497187474 -48.724471741852426</point>
+              <point>-11.093892626146237 -48.79549150281253</point>
+              <point>-11.204508497187474 -48.906107373853764</point>
+              <point>-11.275528258147578 -49.04549150281253</point>
+              <point>-11.3 -49.2</point>
+            </polyline>
+          </geometry>
+          <material>
+            <ambient>0.70 0.70 0.68 1</ambient>
+            <diffuse>0.76 0.76 0.73 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="sidewalk_23">
+      <static>true</static>
+      <pose>0 0 5.01 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <polyline>
+              <height>0.15</height>
+              <point>38.3 -95.8</point>
+              <point>38.32447174185242 -95.95450849718748</point>
+              <point>38.395491502812526 -96.09389262614623</point>
+              <point>38.50610737385376 -96.20450849718748</point>
+              <point>38.645491502812526 -96.27552825814757</point>
+              <point>38.8 -96.3</point>
+              <point>40.8 -96.3</point>
+              <point>40.95450849718747 -96.27552825814757</point>
+              <point>41.093892626146236 -96.20450849718748</point>
+              <point>41.20450849718747 -96.09389262614623</point>
+              <point>41.275528258147574 -95.95450849718748</point>
+              <point>41.3 -95.8</point>
+              <point>41.3 -49.2</point>
+              <point>41.275528258147574 -49.04549150281253</point>
+              <point>41.20450849718747 -48.906107373853764</point>
+              <point>41.093892626146236 -48.79549150281253</point>
+              <point>40.95450849718747 -48.724471741852426</point>
+              <point>40.8 -48.7</point>
+              <point>38.8 -48.7</point>
+              <point>38.645491502812526 -48.724471741852426</point>
+              <point>38.50610737385376 -48.79549150281253</point>
+              <point>38.395491502812526 -48.906107373853764</point>
+              <point>38.32447174185242 -49.04549150281253</point>
+              <point>38.3 -49.2</point>
+            </polyline>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <polyline>
+              <height>0.15</height>
+              <point>38.3 -95.8</point>
+              <point>38.32447174185242 -95.95450849718748</point>
+              <point>38.395491502812526 -96.09389262614623</point>
+              <point>38.50610737385376 -96.20450849718748</point>
+              <point>38.645491502812526 -96.27552825814757</point>
+              <point>38.8 -96.3</point>
+              <point>40.8 -96.3</point>
+              <point>40.95450849718747 -96.27552825814757</point>
+              <point>41.093892626146236 -96.20450849718748</point>
+              <point>41.20450849718747 -96.09389262614623</point>
+              <point>41.275528258147574 -95.95450849718748</point>
+              <point>41.3 -95.8</point>
+              <point>41.3 -49.2</point>
+              <point>41.275528258147574 -49.04549150281253</point>
+              <point>41.20450849718747 -48.906107373853764</point>
+              <point>41.093892626146236 -48.79549150281253</point>
+              <point>40.95450849718747 -48.724471741852426</point>
+              <point>40.8 -48.7</point>
+              <point>38.8 -48.7</point>
+              <point>38.645491502812526 -48.724471741852426</point>
+              <point>38.50610737385376 -48.79549150281253</point>
+              <point>38.395491502812526 -48.906107373853764</point>
+              <point>38.32447174185242 -49.04549150281253</point>
+              <point>38.3 -49.2</point>
+            </polyline>
+          </geometry>
+          <material>
+            <ambient>0.70 0.70 0.68 1</ambient>
+            <diffuse>0.76 0.76 0.73 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="sidewalk_24">
+      <static>true</static>
+      <pose>0 0 5.01 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <polyline>
+              <height>0.15</height>
+              <point>-11.3 -40.8</point>
+              <point>-11.275528258147578 -40.95450849718747</point>
+              <point>-11.204508497187474 -41.093892626146236</point>
+              <point>-11.093892626146237 -41.20450849718747</point>
+              <point>-10.954508497187474 -41.275528258147574</point>
+              <point>-10.8 -41.3</point>
+              <point>40.8 -41.3</point>
+              <point>40.95450849718747 -41.275528258147574</point>
+              <point>41.093892626146236 -41.20450849718747</point>
+              <point>41.20450849718747 -41.093892626146236</point>
+              <point>41.275528258147574 -40.95450849718747</point>
+              <point>41.3 -40.8</point>
+              <point>41.3 -38.8</point>
+              <point>41.275528258147574 -38.645491502812526</point>
+              <point>41.20450849718747 -38.50610737385376</point>
+              <point>41.093892626146236 -38.395491502812526</point>
+              <point>40.95450849718747 -38.32447174185242</point>
+              <point>40.8 -38.3</point>
+              <point>-10.8 -38.3</point>
+              <point>-10.954508497187474 -38.32447174185242</point>
+              <point>-11.093892626146237 -38.395491502812526</point>
+              <point>-11.204508497187474 -38.50610737385376</point>
+              <point>-11.275528258147578 -38.645491502812526</point>
+              <point>-11.3 -38.8</point>
+            </polyline>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <polyline>
+              <height>0.15</height>
+              <point>-11.3 -40.8</point>
+              <point>-11.275528258147578 -40.95450849718747</point>
+              <point>-11.204508497187474 -41.093892626146236</point>
+              <point>-11.093892626146237 -41.20450849718747</point>
+              <point>-10.954508497187474 -41.275528258147574</point>
+              <point>-10.8 -41.3</point>
+              <point>40.8 -41.3</point>
+              <point>40.95450849718747 -41.275528258147574</point>
+              <point>41.093892626146236 -41.20450849718747</point>
+              <point>41.20450849718747 -41.093892626146236</point>
+              <point>41.275528258147574 -40.95450849718747</point>
+              <point>41.3 -40.8</point>
+              <point>41.3 -38.8</point>
+              <point>41.275528258147574 -38.645491502812526</point>
+              <point>41.20450849718747 -38.50610737385376</point>
+              <point>41.093892626146236 -38.395491502812526</point>
+              <point>40.95450849718747 -38.32447174185242</point>
+              <point>40.8 -38.3</point>
+              <point>-10.8 -38.3</point>
+              <point>-10.954508497187474 -38.32447174185242</point>
+              <point>-11.093892626146237 -38.395491502812526</point>
+              <point>-11.204508497187474 -38.50610737385376</point>
+              <point>-11.275528258147578 -38.645491502812526</point>
+              <point>-11.3 -38.8</point>
+            </polyline>
+          </geometry>
+          <material>
+            <ambient>0.70 0.70 0.68 1</ambient>
+            <diffuse>0.76 0.76 0.73 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="sidewalk_25">
+      <static>true</static>
+      <pose>0 0 5.01 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <polyline>
+              <height>0.15</height>
+              <point>-11.3 -6.2</point>
+              <point>-11.275528258147578 -6.3545084971874735</point>
+              <point>-11.204508497187474 -6.493892626146237</point>
+              <point>-11.093892626146237 -6.604508497187474</point>
+              <point>-10.954508497187474 -6.675528258147577</point>
+              <point>-10.8 -6.7</point>
+              <point>40.8 -6.7</point>
+              <point>40.95450849718747 -6.675528258147577</point>
+              <point>41.093892626146236 -6.604508497187474</point>
+              <point>41.20450849718747 -6.493892626146237</point>
+              <point>41.275528258147574 -6.3545084971874735</point>
+              <point>41.3 -6.2</point>
+              <point>41.3 -4.2</point>
+              <point>41.275528258147574 -4.045491502812527</point>
+              <point>41.20450849718747 -3.9061073738537635</point>
+              <point>41.093892626146236 -3.7954915028125265</point>
+              <point>40.95450849718747 -3.7244717418524234</point>
+              <point>40.8 -3.7</point>
+              <point>-10.8 -3.7</point>
+              <point>-10.954508497187474 -3.7244717418524234</point>
+              <point>-11.093892626146237 -3.7954915028125265</point>
+              <point>-11.204508497187474 -3.9061073738537635</point>
+              <point>-11.275528258147578 -4.045491502812527</point>
+              <point>-11.3 -4.2</point>
+            </polyline>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <polyline>
+              <height>0.15</height>
+              <point>-11.3 -6.2</point>
+              <point>-11.275528258147578 -6.3545084971874735</point>
+              <point>-11.204508497187474 -6.493892626146237</point>
+              <point>-11.093892626146237 -6.604508497187474</point>
+              <point>-10.954508497187474 -6.675528258147577</point>
+              <point>-10.8 -6.7</point>
+              <point>40.8 -6.7</point>
+              <point>40.95450849718747 -6.675528258147577</point>
+              <point>41.093892626146236 -6.604508497187474</point>
+              <point>41.20450849718747 -6.493892626146237</point>
+              <point>41.275528258147574 -6.3545084971874735</point>
+              <point>41.3 -6.2</point>
+              <point>41.3 -4.2</point>
+              <point>41.275528258147574 -4.045491502812527</point>
+              <point>41.20450849718747 -3.9061073738537635</point>
+              <point>41.093892626146236 -3.7954915028125265</point>
+              <point>40.95450849718747 -3.7244717418524234</point>
+              <point>40.8 -3.7</point>
+              <point>-10.8 -3.7</point>
+              <point>-10.954508497187474 -3.7244717418524234</point>
+              <point>-11.093892626146237 -3.7954915028125265</point>
+              <point>-11.204508497187474 -3.9061073738537635</point>
+              <point>-11.275528258147578 -4.045491502812527</point>
+              <point>-11.3 -4.2</point>
+            </polyline>
+          </geometry>
+          <material>
+            <ambient>0.70 0.70 0.68 1</ambient>
+            <diffuse>0.76 0.76 0.73 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="sidewalk_27">
+      <static>true</static>
+      <pose>0 0 5.01 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <polyline>
+              <height>0.15</height>
+              <point>38.3 -40.8</point>
+              <point>38.32447174185242 -40.95450849718747</point>
+              <point>38.395491502812526 -41.093892626146236</point>
+              <point>38.50610737385376 -41.20450849718747</point>
+              <point>38.645491502812526 -41.275528258147574</point>
+              <point>38.8 -41.3</point>
+              <point>40.8 -41.3</point>
+              <point>40.95450849718747 -41.275528258147574</point>
+              <point>41.093892626146236 -41.20450849718747</point>
+              <point>41.20450849718747 -41.093892626146236</point>
+              <point>41.275528258147574 -40.95450849718747</point>
+              <point>41.3 -40.8</point>
+              <point>41.3 -4.2</point>
+              <point>41.275528258147574 -4.045491502812527</point>
+              <point>41.20450849718747 -3.9061073738537635</point>
+              <point>41.093892626146236 -3.7954915028125265</point>
+              <point>40.95450849718747 -3.7244717418524234</point>
+              <point>40.8 -3.7</point>
+              <point>38.8 -3.7</point>
+              <point>38.645491502812526 -3.7244717418524234</point>
+              <point>38.50610737385376 -3.7954915028125265</point>
+              <point>38.395491502812526 -3.9061073738537635</point>
+              <point>38.32447174185242 -4.045491502812527</point>
+              <point>38.3 -4.2</point>
+            </polyline>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <polyline>
+              <height>0.15</height>
+              <point>38.3 -40.8</point>
+              <point>38.32447174185242 -40.95450849718747</point>
+              <point>38.395491502812526 -41.093892626146236</point>
+              <point>38.50610737385376 -41.20450849718747</point>
+              <point>38.645491502812526 -41.275528258147574</point>
+              <point>38.8 -41.3</point>
+              <point>40.8 -41.3</point>
+              <point>40.95450849718747 -41.275528258147574</point>
+              <point>41.093892626146236 -41.20450849718747</point>
+              <point>41.20450849718747 -41.093892626146236</point>
+              <point>41.275528258147574 -40.95450849718747</point>
+              <point>41.3 -40.8</point>
+              <point>41.3 -4.2</point>
+              <point>41.275528258147574 -4.045491502812527</point>
+              <point>41.20450849718747 -3.9061073738537635</point>
+              <point>41.093892626146236 -3.7954915028125265</point>
+              <point>40.95450849718747 -3.7244717418524234</point>
+              <point>40.8 -3.7</point>
+              <point>38.8 -3.7</point>
+              <point>38.645491502812526 -3.7244717418524234</point>
+              <point>38.50610737385376 -3.7954915028125265</point>
+              <point>38.395491502812526 -3.9061073738537635</point>
+              <point>38.32447174185242 -4.045491502812527</point>
+              <point>38.3 -4.2</point>
+            </polyline>
+          </geometry>
+          <material>
+            <ambient>0.70 0.70 0.68 1</ambient>
+            <diffuse>0.76 0.76 0.73 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="sidewalk_28">
+      <static>true</static>
+      <pose>0 0 5.01 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <polyline>
+              <height>0.15</height>
+              <point>-11.3 4.2</point>
+              <point>-11.275528258147578 4.045491502812527</point>
+              <point>-11.204508497187474 3.9061073738537635</point>
+              <point>-11.093892626146237 3.7954915028125265</point>
+              <point>-10.954508497187474 3.7244717418524234</point>
+              <point>-10.8 3.7</point>
+              <point>40.8 3.7</point>
+              <point>40.95450849718747 3.7244717418524234</point>
+              <point>41.093892626146236 3.7954915028125265</point>
+              <point>41.20450849718747 3.9061073738537635</point>
+              <point>41.275528258147574 4.045491502812527</point>
+              <point>41.3 4.2</point>
+              <point>41.3 6.2</point>
+              <point>41.275528258147574 6.3545084971874735</point>
+              <point>41.20450849718747 6.493892626146237</point>
+              <point>41.093892626146236 6.604508497187474</point>
+              <point>40.95450849718747 6.675528258147577</point>
+              <point>40.8 6.7</point>
+              <point>-10.8 6.7</point>
+              <point>-10.954508497187474 6.675528258147577</point>
+              <point>-11.093892626146237 6.604508497187474</point>
+              <point>-11.204508497187474 6.493892626146237</point>
+              <point>-11.275528258147578 6.3545084971874735</point>
+              <point>-11.3 6.2</point>
+            </polyline>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <polyline>
+              <height>0.15</height>
+              <point>-11.3 4.2</point>
+              <point>-11.275528258147578 4.045491502812527</point>
+              <point>-11.204508497187474 3.9061073738537635</point>
+              <point>-11.093892626146237 3.7954915028125265</point>
+              <point>-10.954508497187474 3.7244717418524234</point>
+              <point>-10.8 3.7</point>
+              <point>40.8 3.7</point>
+              <point>40.95450849718747 3.7244717418524234</point>
+              <point>41.093892626146236 3.7954915028125265</point>
+              <point>41.20450849718747 3.9061073738537635</point>
+              <point>41.275528258147574 4.045491502812527</point>
+              <point>41.3 4.2</point>
+              <point>41.3 6.2</point>
+              <point>41.275528258147574 6.3545084971874735</point>
+              <point>41.20450849718747 6.493892626146237</point>
+              <point>41.093892626146236 6.604508497187474</point>
+              <point>40.95450849718747 6.675528258147577</point>
+              <point>40.8 6.7</point>
+              <point>-10.8 6.7</point>
+              <point>-10.954508497187474 6.675528258147577</point>
+              <point>-11.093892626146237 6.604508497187474</point>
+              <point>-11.204508497187474 6.493892626146237</point>
+              <point>-11.275528258147578 6.3545084971874735</point>
+              <point>-11.3 6.2</point>
+            </polyline>
+          </geometry>
+          <material>
+            <ambient>0.70 0.70 0.68 1</ambient>
+            <diffuse>0.76 0.76 0.73 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="sidewalk_29">
+      <static>true</static>
+      <pose>0 0 5.01 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <polyline>
+              <height>0.15</height>
+              <point>-11.3 38.8</point>
+              <point>-11.275528258147578 38.645491502812526</point>
+              <point>-11.204508497187474 38.50610737385376</point>
+              <point>-11.093892626146237 38.395491502812526</point>
+              <point>-10.954508497187474 38.32447174185242</point>
+              <point>-10.8 38.3</point>
+              <point>40.8 38.3</point>
+              <point>40.95450849718747 38.32447174185242</point>
+              <point>41.093892626146236 38.395491502812526</point>
+              <point>41.20450849718747 38.50610737385376</point>
+              <point>41.275528258147574 38.645491502812526</point>
+              <point>41.3 38.8</point>
+              <point>41.3 40.8</point>
+              <point>41.275528258147574 40.95450849718747</point>
+              <point>41.20450849718747 41.093892626146236</point>
+              <point>41.093892626146236 41.20450849718747</point>
+              <point>40.95450849718747 41.275528258147574</point>
+              <point>40.8 41.3</point>
+              <point>-10.8 41.3</point>
+              <point>-10.954508497187474 41.275528258147574</point>
+              <point>-11.093892626146237 41.20450849718747</point>
+              <point>-11.204508497187474 41.093892626146236</point>
+              <point>-11.275528258147578 40.95450849718747</point>
+              <point>-11.3 40.8</point>
+            </polyline>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <polyline>
+              <height>0.15</height>
+              <point>-11.3 38.8</point>
+              <point>-11.275528258147578 38.645491502812526</point>
+              <point>-11.204508497187474 38.50610737385376</point>
+              <point>-11.093892626146237 38.395491502812526</point>
+              <point>-10.954508497187474 38.32447174185242</point>
+              <point>-10.8 38.3</point>
+              <point>40.8 38.3</point>
+              <point>40.95450849718747 38.32447174185242</point>
+              <point>41.093892626146236 38.395491502812526</point>
+              <point>41.20450849718747 38.50610737385376</point>
+              <point>41.275528258147574 38.645491502812526</point>
+              <point>41.3 38.8</point>
+              <point>41.3 40.8</point>
+              <point>41.275528258147574 40.95450849718747</point>
+              <point>41.20450849718747 41.093892626146236</point>
+              <point>41.093892626146236 41.20450849718747</point>
+              <point>40.95450849718747 41.275528258147574</point>
+              <point>40.8 41.3</point>
+              <point>-10.8 41.3</point>
+              <point>-10.954508497187474 41.275528258147574</point>
+              <point>-11.093892626146237 41.20450849718747</point>
+              <point>-11.204508497187474 41.093892626146236</point>
+              <point>-11.275528258147578 40.95450849718747</point>
+              <point>-11.3 40.8</point>
+            </polyline>
+          </geometry>
+          <material>
+            <ambient>0.70 0.70 0.68 1</ambient>
+            <diffuse>0.76 0.76 0.73 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="sidewalk_31">
+      <static>true</static>
+      <pose>0 0 5.01 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <polyline>
+              <height>0.15</height>
+              <point>38.3 4.2</point>
+              <point>38.32447174185242 4.045491502812527</point>
+              <point>38.395491502812526 3.9061073738537635</point>
+              <point>38.50610737385376 3.7954915028125265</point>
+              <point>38.645491502812526 3.7244717418524234</point>
+              <point>38.8 3.7</point>
+              <point>40.8 3.7</point>
+              <point>40.95450849718747 3.7244717418524234</point>
+              <point>41.093892626146236 3.7954915028125265</point>
+              <point>41.20450849718747 3.9061073738537635</point>
+              <point>41.275528258147574 4.045491502812527</point>
+              <point>41.3 4.2</point>
+              <point>41.3 40.8</point>
+              <point>41.275528258147574 40.95450849718747</point>
+              <point>41.20450849718747 41.093892626146236</point>
+              <point>41.093892626146236 41.20450849718747</point>
+              <point>40.95450849718747 41.275528258147574</point>
+              <point>40.8 41.3</point>
+              <point>38.8 41.3</point>
+              <point>38.645491502812526 41.275528258147574</point>
+              <point>38.50610737385376 41.20450849718747</point>
+              <point>38.395491502812526 41.093892626146236</point>
+              <point>38.32447174185242 40.95450849718747</point>
+              <point>38.3 40.8</point>
+            </polyline>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <polyline>
+              <height>0.15</height>
+              <point>38.3 4.2</point>
+              <point>38.32447174185242 4.045491502812527</point>
+              <point>38.395491502812526 3.9061073738537635</point>
+              <point>38.50610737385376 3.7954915028125265</point>
+              <point>38.645491502812526 3.7244717418524234</point>
+              <point>38.8 3.7</point>
+              <point>40.8 3.7</point>
+              <point>40.95450849718747 3.7244717418524234</point>
+              <point>41.093892626146236 3.7954915028125265</point>
+              <point>41.20450849718747 3.9061073738537635</point>
+              <point>41.275528258147574 4.045491502812527</point>
+              <point>41.3 4.2</point>
+              <point>41.3 40.8</point>
+              <point>41.275528258147574 40.95450849718747</point>
+              <point>41.20450849718747 41.093892626146236</point>
+              <point>41.093892626146236 41.20450849718747</point>
+              <point>40.95450849718747 41.275528258147574</point>
+              <point>40.8 41.3</point>
+              <point>38.8 41.3</point>
+              <point>38.645491502812526 41.275528258147574</point>
+              <point>38.50610737385376 41.20450849718747</point>
+              <point>38.395491502812526 41.093892626146236</point>
+              <point>38.32447174185242 40.95450849718747</point>
+              <point>38.3 40.8</point>
+            </polyline>
+          </geometry>
+          <material>
+            <ambient>0.70 0.70 0.68 1</ambient>
+            <diffuse>0.76 0.76 0.73 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="sidewalk_32">
+      <static>true</static>
+      <pose>0 0 5.01 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <polyline>
+              <height>0.15</height>
+              <point>-11.3 49.2</point>
+              <point>-11.275528258147578 49.04549150281253</point>
+              <point>-11.204508497187474 48.906107373853764</point>
+              <point>-11.093892626146237 48.79549150281253</point>
+              <point>-10.954508497187474 48.724471741852426</point>
+              <point>-10.8 48.7</point>
+              <point>40.8 48.7</point>
+              <point>40.95450849718747 48.724471741852426</point>
+              <point>41.093892626146236 48.79549150281253</point>
+              <point>41.20450849718747 48.906107373853764</point>
+              <point>41.275528258147574 49.04549150281253</point>
+              <point>41.3 49.2</point>
+              <point>41.3 51.2</point>
+              <point>41.275528258147574 51.354508497187474</point>
+              <point>41.20450849718747 51.49389262614624</point>
+              <point>41.093892626146236 51.604508497187474</point>
+              <point>40.95450849718747 51.67552825814758</point>
+              <point>40.8 51.7</point>
+              <point>-10.8 51.7</point>
+              <point>-10.954508497187474 51.67552825814758</point>
+              <point>-11.093892626146237 51.604508497187474</point>
+              <point>-11.204508497187474 51.49389262614624</point>
+              <point>-11.275528258147578 51.354508497187474</point>
+              <point>-11.3 51.2</point>
+            </polyline>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <polyline>
+              <height>0.15</height>
+              <point>-11.3 49.2</point>
+              <point>-11.275528258147578 49.04549150281253</point>
+              <point>-11.204508497187474 48.906107373853764</point>
+              <point>-11.093892626146237 48.79549150281253</point>
+              <point>-10.954508497187474 48.724471741852426</point>
+              <point>-10.8 48.7</point>
+              <point>40.8 48.7</point>
+              <point>40.95450849718747 48.724471741852426</point>
+              <point>41.093892626146236 48.79549150281253</point>
+              <point>41.20450849718747 48.906107373853764</point>
+              <point>41.275528258147574 49.04549150281253</point>
+              <point>41.3 49.2</point>
+              <point>41.3 51.2</point>
+              <point>41.275528258147574 51.354508497187474</point>
+              <point>41.20450849718747 51.49389262614624</point>
+              <point>41.093892626146236 51.604508497187474</point>
+              <point>40.95450849718747 51.67552825814758</point>
+              <point>40.8 51.7</point>
+              <point>-10.8 51.7</point>
+              <point>-10.954508497187474 51.67552825814758</point>
+              <point>-11.093892626146237 51.604508497187474</point>
+              <point>-11.204508497187474 51.49389262614624</point>
+              <point>-11.275528258147578 51.354508497187474</point>
+              <point>-11.3 51.2</point>
+            </polyline>
+          </geometry>
+          <material>
+            <ambient>0.70 0.70 0.68 1</ambient>
+            <diffuse>0.76 0.76 0.73 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="sidewalk_35">
+      <static>true</static>
+      <pose>0 0 5.01 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <polyline>
+              <height>0.15</height>
+              <point>38.3 49.2</point>
+              <point>38.32447174185242 49.04549150281253</point>
+              <point>38.395491502812526 48.906107373853764</point>
+              <point>38.50610737385376 48.79549150281253</point>
+              <point>38.645491502812526 48.724471741852426</point>
+              <point>38.8 48.7</point>
+              <point>40.8 48.7</point>
+              <point>40.95450849718747 48.724471741852426</point>
+              <point>41.093892626146236 48.79549150281253</point>
+              <point>41.20450849718747 48.906107373853764</point>
+              <point>41.275528258147574 49.04549150281253</point>
+              <point>41.3 49.2</point>
+              <point>41.3 95.8</point>
+              <point>41.275528258147574 95.95450849718748</point>
+              <point>41.20450849718747 96.09389262614623</point>
+              <point>41.093892626146236 96.20450849718748</point>
+              <point>40.95450849718747 96.27552825814757</point>
+              <point>40.8 96.3</point>
+              <point>38.8 96.3</point>
+              <point>38.645491502812526 96.27552825814757</point>
+              <point>38.50610737385376 96.20450849718748</point>
+              <point>38.395491502812526 96.09389262614623</point>
+              <point>38.32447174185242 95.95450849718748</point>
+              <point>38.3 95.8</point>
+            </polyline>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <polyline>
+              <height>0.15</height>
+              <point>38.3 49.2</point>
+              <point>38.32447174185242 49.04549150281253</point>
+              <point>38.395491502812526 48.906107373853764</point>
+              <point>38.50610737385376 48.79549150281253</point>
+              <point>38.645491502812526 48.724471741852426</point>
+              <point>38.8 48.7</point>
+              <point>40.8 48.7</point>
+              <point>40.95450849718747 48.724471741852426</point>
+              <point>41.093892626146236 48.79549150281253</point>
+              <point>41.20450849718747 48.906107373853764</point>
+              <point>41.275528258147574 49.04549150281253</point>
+              <point>41.3 49.2</point>
+              <point>41.3 95.8</point>
+              <point>41.275528258147574 95.95450849718748</point>
+              <point>41.20450849718747 96.09389262614623</point>
+              <point>41.093892626146236 96.20450849718748</point>
+              <point>40.95450849718747 96.27552825814757</point>
+              <point>40.8 96.3</point>
+              <point>38.8 96.3</point>
+              <point>38.645491502812526 96.27552825814757</point>
+              <point>38.50610737385376 96.20450849718748</point>
+              <point>38.395491502812526 96.09389262614623</point>
+              <point>38.32447174185242 95.95450849718748</point>
+              <point>38.3 95.8</point>
+            </polyline>
+          </geometry>
+          <material>
+            <ambient>0.70 0.70 0.68 1</ambient>
+            <diffuse>0.76 0.76 0.73 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="sidewalk_37">
+      <static>true</static>
+      <pose>0 0 5.01 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <polyline>
+              <height>0.15</height>
+              <point>48.7 -51.2</point>
+              <point>48.724471741852426 -51.354508497187474</point>
+              <point>48.79549150281253 -51.49389262614624</point>
+              <point>48.906107373853764 -51.604508497187474</point>
+              <point>49.04549150281253 -51.67552825814758</point>
+              <point>49.2 -51.7</point>
+              <point>84.5 -51.7</point>
+              <point>84.65450849718748 -51.67552825814758</point>
+              <point>84.79389262614623 -51.604508497187474</point>
+              <point>84.90450849718748 -51.49389262614624</point>
+              <point>84.97552825814758 -51.354508497187474</point>
+              <point>85.0 -51.2</point>
+              <point>85.0 -49.2</point>
+              <point>84.97552825814758 -49.04549150281253</point>
+              <point>84.90450849718748 -48.906107373853764</point>
+              <point>84.79389262614623 -48.79549150281253</point>
+              <point>84.65450849718748 -48.724471741852426</point>
+              <point>84.5 -48.7</point>
+              <point>49.2 -48.7</point>
+              <point>49.04549150281253 -48.724471741852426</point>
+              <point>48.906107373853764 -48.79549150281253</point>
+              <point>48.79549150281253 -48.906107373853764</point>
+              <point>48.724471741852426 -49.04549150281253</point>
+              <point>48.7 -49.2</point>
+            </polyline>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <polyline>
+              <height>0.15</height>
+              <point>48.7 -51.2</point>
+              <point>48.724471741852426 -51.354508497187474</point>
+              <point>48.79549150281253 -51.49389262614624</point>
+              <point>48.906107373853764 -51.604508497187474</point>
+              <point>49.04549150281253 -51.67552825814758</point>
+              <point>49.2 -51.7</point>
+              <point>84.5 -51.7</point>
+              <point>84.65450849718748 -51.67552825814758</point>
+              <point>84.79389262614623 -51.604508497187474</point>
+              <point>84.90450849718748 -51.49389262614624</point>
+              <point>84.97552825814758 -51.354508497187474</point>
+              <point>85.0 -51.2</point>
+              <point>85.0 -49.2</point>
+              <point>84.97552825814758 -49.04549150281253</point>
+              <point>84.90450849718748 -48.906107373853764</point>
+              <point>84.79389262614623 -48.79549150281253</point>
+              <point>84.65450849718748 -48.724471741852426</point>
+              <point>84.5 -48.7</point>
+              <point>49.2 -48.7</point>
+              <point>49.04549150281253 -48.724471741852426</point>
+              <point>48.906107373853764 -48.79549150281253</point>
+              <point>48.79549150281253 -48.906107373853764</point>
+              <point>48.724471741852426 -49.04549150281253</point>
+              <point>48.7 -49.2</point>
+            </polyline>
+          </geometry>
+          <material>
+            <ambient>0.70 0.70 0.68 1</ambient>
+            <diffuse>0.76 0.76 0.73 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="sidewalk_39">
+      <static>true</static>
+      <pose>0 0 5.01 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <polyline>
+              <height>0.15</height>
+              <point>48.7 -95.8</point>
+              <point>48.724471741852426 -95.95450849718748</point>
+              <point>48.79549150281253 -96.09389262614623</point>
+              <point>48.906107373853764 -96.20450849718748</point>
+              <point>49.04549150281253 -96.27552825814757</point>
+              <point>49.2 -96.3</point>
+              <point>51.2 -96.3</point>
+              <point>51.354508497187474 -96.27552825814757</point>
+              <point>51.49389262614624 -96.20450849718748</point>
+              <point>51.604508497187474 -96.09389262614623</point>
+              <point>51.67552825814758 -95.95450849718748</point>
+              <point>51.7 -95.8</point>
+              <point>51.7 -49.2</point>
+              <point>51.67552825814758 -49.04549150281253</point>
+              <point>51.604508497187474 -48.906107373853764</point>
+              <point>51.49389262614624 -48.79549150281253</point>
+              <point>51.354508497187474 -48.724471741852426</point>
+              <point>51.2 -48.7</point>
+              <point>49.2 -48.7</point>
+              <point>49.04549150281253 -48.724471741852426</point>
+              <point>48.906107373853764 -48.79549150281253</point>
+              <point>48.79549150281253 -48.906107373853764</point>
+              <point>48.724471741852426 -49.04549150281253</point>
+              <point>48.7 -49.2</point>
+            </polyline>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <polyline>
+              <height>0.15</height>
+              <point>48.7 -95.8</point>
+              <point>48.724471741852426 -95.95450849718748</point>
+              <point>48.79549150281253 -96.09389262614623</point>
+              <point>48.906107373853764 -96.20450849718748</point>
+              <point>49.04549150281253 -96.27552825814757</point>
+              <point>49.2 -96.3</point>
+              <point>51.2 -96.3</point>
+              <point>51.354508497187474 -96.27552825814757</point>
+              <point>51.49389262614624 -96.20450849718748</point>
+              <point>51.604508497187474 -96.09389262614623</point>
+              <point>51.67552825814758 -95.95450849718748</point>
+              <point>51.7 -95.8</point>
+              <point>51.7 -49.2</point>
+              <point>51.67552825814758 -49.04549150281253</point>
+              <point>51.604508497187474 -48.906107373853764</point>
+              <point>51.49389262614624 -48.79549150281253</point>
+              <point>51.354508497187474 -48.724471741852426</point>
+              <point>51.2 -48.7</point>
+              <point>49.2 -48.7</point>
+              <point>49.04549150281253 -48.724471741852426</point>
+              <point>48.906107373853764 -48.79549150281253</point>
+              <point>48.79549150281253 -48.906107373853764</point>
+              <point>48.724471741852426 -49.04549150281253</point>
+              <point>48.7 -49.2</point>
+            </polyline>
+          </geometry>
+          <material>
+            <ambient>0.70 0.70 0.68 1</ambient>
+            <diffuse>0.76 0.76 0.73 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="sidewalk_41">
+      <static>true</static>
+      <pose>0 0 5.01 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <polyline>
+              <height>0.15</height>
+              <point>48.7 -40.8</point>
+              <point>48.724471741852426 -40.95450849718747</point>
+              <point>48.79549150281253 -41.093892626146236</point>
+              <point>48.906107373853764 -41.20450849718747</point>
+              <point>49.04549150281253 -41.275528258147574</point>
+              <point>49.2 -41.3</point>
+              <point>105.8 -41.3</point>
+              <point>105.95450849718748 -41.275528258147574</point>
+              <point>106.09389262614623 -41.20450849718747</point>
+              <point>106.20450849718748 -41.093892626146236</point>
+              <point>106.27552825814757 -40.95450849718747</point>
+              <point>106.3 -40.8</point>
+              <point>106.3 -38.8</point>
+              <point>106.27552825814757 -38.645491502812526</point>
+              <point>106.20450849718748 -38.50610737385376</point>
+              <point>106.09389262614623 -38.395491502812526</point>
+              <point>105.95450849718748 -38.32447174185242</point>
+              <point>105.8 -38.3</point>
+              <point>49.2 -38.3</point>
+              <point>49.04549150281253 -38.32447174185242</point>
+              <point>48.906107373853764 -38.395491502812526</point>
+              <point>48.79549150281253 -38.50610737385376</point>
+              <point>48.724471741852426 -38.645491502812526</point>
+              <point>48.7 -38.8</point>
+            </polyline>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <polyline>
+              <height>0.15</height>
+              <point>48.7 -40.8</point>
+              <point>48.724471741852426 -40.95450849718747</point>
+              <point>48.79549150281253 -41.093892626146236</point>
+              <point>48.906107373853764 -41.20450849718747</point>
+              <point>49.04549150281253 -41.275528258147574</point>
+              <point>49.2 -41.3</point>
+              <point>105.8 -41.3</point>
+              <point>105.95450849718748 -41.275528258147574</point>
+              <point>106.09389262614623 -41.20450849718747</point>
+              <point>106.20450849718748 -41.093892626146236</point>
+              <point>106.27552825814757 -40.95450849718747</point>
+              <point>106.3 -40.8</point>
+              <point>106.3 -38.8</point>
+              <point>106.27552825814757 -38.645491502812526</point>
+              <point>106.20450849718748 -38.50610737385376</point>
+              <point>106.09389262614623 -38.395491502812526</point>
+              <point>105.95450849718748 -38.32447174185242</point>
+              <point>105.8 -38.3</point>
+              <point>49.2 -38.3</point>
+              <point>49.04549150281253 -38.32447174185242</point>
+              <point>48.906107373853764 -38.395491502812526</point>
+              <point>48.79549150281253 -38.50610737385376</point>
+              <point>48.724471741852426 -38.645491502812526</point>
+              <point>48.7 -38.8</point>
+            </polyline>
+          </geometry>
+          <material>
+            <ambient>0.70 0.70 0.68 1</ambient>
+            <diffuse>0.76 0.76 0.73 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="sidewalk_42">
+      <static>true</static>
+      <pose>0 0 5.01 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <polyline>
+              <height>0.15</height>
+              <point>48.7 -6.2</point>
+              <point>48.724471741852426 -6.3545084971874735</point>
+              <point>48.79549150281253 -6.493892626146237</point>
+              <point>48.906107373853764 -6.604508497187474</point>
+              <point>49.04549150281253 -6.675528258147577</point>
+              <point>49.2 -6.7</point>
+              <point>105.8 -6.7</point>
+              <point>105.95450849718748 -6.675528258147577</point>
+              <point>106.09389262614623 -6.604508497187474</point>
+              <point>106.20450849718748 -6.493892626146237</point>
+              <point>106.27552825814757 -6.3545084971874735</point>
+              <point>106.3 -6.2</point>
+              <point>106.3 -4.2</point>
+              <point>106.27552825814757 -4.045491502812527</point>
+              <point>106.20450849718748 -3.9061073738537635</point>
+              <point>106.09389262614623 -3.7954915028125265</point>
+              <point>105.95450849718748 -3.7244717418524234</point>
+              <point>105.8 -3.7</point>
+              <point>49.2 -3.7</point>
+              <point>49.04549150281253 -3.7244717418524234</point>
+              <point>48.906107373853764 -3.7954915028125265</point>
+              <point>48.79549150281253 -3.9061073738537635</point>
+              <point>48.724471741852426 -4.045491502812527</point>
+              <point>48.7 -4.2</point>
+            </polyline>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <polyline>
+              <height>0.15</height>
+              <point>48.7 -6.2</point>
+              <point>48.724471741852426 -6.3545084971874735</point>
+              <point>48.79549150281253 -6.493892626146237</point>
+              <point>48.906107373853764 -6.604508497187474</point>
+              <point>49.04549150281253 -6.675528258147577</point>
+              <point>49.2 -6.7</point>
+              <point>105.8 -6.7</point>
+              <point>105.95450849718748 -6.675528258147577</point>
+              <point>106.09389262614623 -6.604508497187474</point>
+              <point>106.20450849718748 -6.493892626146237</point>
+              <point>106.27552825814757 -6.3545084971874735</point>
+              <point>106.3 -6.2</point>
+              <point>106.3 -4.2</point>
+              <point>106.27552825814757 -4.045491502812527</point>
+              <point>106.20450849718748 -3.9061073738537635</point>
+              <point>106.09389262614623 -3.7954915028125265</point>
+              <point>105.95450849718748 -3.7244717418524234</point>
+              <point>105.8 -3.7</point>
+              <point>49.2 -3.7</point>
+              <point>49.04549150281253 -3.7244717418524234</point>
+              <point>48.906107373853764 -3.7954915028125265</point>
+              <point>48.79549150281253 -3.9061073738537635</point>
+              <point>48.724471741852426 -4.045491502812527</point>
+              <point>48.7 -4.2</point>
+            </polyline>
+          </geometry>
+          <material>
+            <ambient>0.70 0.70 0.68 1</ambient>
+            <diffuse>0.76 0.76 0.73 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="sidewalk_43">
+      <static>true</static>
+      <pose>0 0 5.01 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <polyline>
+              <height>0.15</height>
+              <point>48.7 -40.8</point>
+              <point>48.724471741852426 -40.95450849718747</point>
+              <point>48.79549150281253 -41.093892626146236</point>
+              <point>48.906107373853764 -41.20450849718747</point>
+              <point>49.04549150281253 -41.275528258147574</point>
+              <point>49.2 -41.3</point>
+              <point>51.2 -41.3</point>
+              <point>51.354508497187474 -41.275528258147574</point>
+              <point>51.49389262614624 -41.20450849718747</point>
+              <point>51.604508497187474 -41.093892626146236</point>
+              <point>51.67552825814758 -40.95450849718747</point>
+              <point>51.7 -40.8</point>
+              <point>51.7 -4.2</point>
+              <point>51.67552825814758 -4.045491502812527</point>
+              <point>51.604508497187474 -3.9061073738537635</point>
+              <point>51.49389262614624 -3.7954915028125265</point>
+              <point>51.354508497187474 -3.7244717418524234</point>
+              <point>51.2 -3.7</point>
+              <point>49.2 -3.7</point>
+              <point>49.04549150281253 -3.7244717418524234</point>
+              <point>48.906107373853764 -3.7954915028125265</point>
+              <point>48.79549150281253 -3.9061073738537635</point>
+              <point>48.724471741852426 -4.045491502812527</point>
+              <point>48.7 -4.2</point>
+            </polyline>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <polyline>
+              <height>0.15</height>
+              <point>48.7 -40.8</point>
+              <point>48.724471741852426 -40.95450849718747</point>
+              <point>48.79549150281253 -41.093892626146236</point>
+              <point>48.906107373853764 -41.20450849718747</point>
+              <point>49.04549150281253 -41.275528258147574</point>
+              <point>49.2 -41.3</point>
+              <point>51.2 -41.3</point>
+              <point>51.354508497187474 -41.275528258147574</point>
+              <point>51.49389262614624 -41.20450849718747</point>
+              <point>51.604508497187474 -41.093892626146236</point>
+              <point>51.67552825814758 -40.95450849718747</point>
+              <point>51.7 -40.8</point>
+              <point>51.7 -4.2</point>
+              <point>51.67552825814758 -4.045491502812527</point>
+              <point>51.604508497187474 -3.9061073738537635</point>
+              <point>51.49389262614624 -3.7954915028125265</point>
+              <point>51.354508497187474 -3.7244717418524234</point>
+              <point>51.2 -3.7</point>
+              <point>49.2 -3.7</point>
+              <point>49.04549150281253 -3.7244717418524234</point>
+              <point>48.906107373853764 -3.7954915028125265</point>
+              <point>48.79549150281253 -3.9061073738537635</point>
+              <point>48.724471741852426 -4.045491502812527</point>
+              <point>48.7 -4.2</point>
+            </polyline>
+          </geometry>
+          <material>
+            <ambient>0.70 0.70 0.68 1</ambient>
+            <diffuse>0.76 0.76 0.73 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="sidewalk_45">
+      <static>true</static>
+      <pose>0 0 5.01 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <polyline>
+              <height>0.15</height>
+              <point>48.7 4.2</point>
+              <point>48.724471741852426 4.045491502812527</point>
+              <point>48.79549150281253 3.9061073738537635</point>
+              <point>48.906107373853764 3.7954915028125265</point>
+              <point>49.04549150281253 3.7244717418524234</point>
+              <point>49.2 3.7</point>
+              <point>105.8 3.7</point>
+              <point>105.95450849718748 3.7244717418524234</point>
+              <point>106.09389262614623 3.7954915028125265</point>
+              <point>106.20450849718748 3.9061073738537635</point>
+              <point>106.27552825814757 4.045491502812527</point>
+              <point>106.3 4.2</point>
+              <point>106.3 6.2</point>
+              <point>106.27552825814757 6.3545084971874735</point>
+              <point>106.20450849718748 6.493892626146237</point>
+              <point>106.09389262614623 6.604508497187474</point>
+              <point>105.95450849718748 6.675528258147577</point>
+              <point>105.8 6.7</point>
+              <point>49.2 6.7</point>
+              <point>49.04549150281253 6.675528258147577</point>
+              <point>48.906107373853764 6.604508497187474</point>
+              <point>48.79549150281253 6.493892626146237</point>
+              <point>48.724471741852426 6.3545084971874735</point>
+              <point>48.7 6.2</point>
+            </polyline>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <polyline>
+              <height>0.15</height>
+              <point>48.7 4.2</point>
+              <point>48.724471741852426 4.045491502812527</point>
+              <point>48.79549150281253 3.9061073738537635</point>
+              <point>48.906107373853764 3.7954915028125265</point>
+              <point>49.04549150281253 3.7244717418524234</point>
+              <point>49.2 3.7</point>
+              <point>105.8 3.7</point>
+              <point>105.95450849718748 3.7244717418524234</point>
+              <point>106.09389262614623 3.7954915028125265</point>
+              <point>106.20450849718748 3.9061073738537635</point>
+              <point>106.27552825814757 4.045491502812527</point>
+              <point>106.3 4.2</point>
+              <point>106.3 6.2</point>
+              <point>106.27552825814757 6.3545084971874735</point>
+              <point>106.20450849718748 6.493892626146237</point>
+              <point>106.09389262614623 6.604508497187474</point>
+              <point>105.95450849718748 6.675528258147577</point>
+              <point>105.8 6.7</point>
+              <point>49.2 6.7</point>
+              <point>49.04549150281253 6.675528258147577</point>
+              <point>48.906107373853764 6.604508497187474</point>
+              <point>48.79549150281253 6.493892626146237</point>
+              <point>48.724471741852426 6.3545084971874735</point>
+              <point>48.7 6.2</point>
+            </polyline>
+          </geometry>
+          <material>
+            <ambient>0.70 0.70 0.68 1</ambient>
+            <diffuse>0.76 0.76 0.73 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="sidewalk_46">
+      <static>true</static>
+      <pose>0 0 5.01 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <polyline>
+              <height>0.15</height>
+              <point>48.7 38.8</point>
+              <point>48.724471741852426 38.645491502812526</point>
+              <point>48.79549150281253 38.50610737385376</point>
+              <point>48.906107373853764 38.395491502812526</point>
+              <point>49.04549150281253 38.32447174185242</point>
+              <point>49.2 38.3</point>
+              <point>105.8 38.3</point>
+              <point>105.95450849718748 38.32447174185242</point>
+              <point>106.09389262614623 38.395491502812526</point>
+              <point>106.20450849718748 38.50610737385376</point>
+              <point>106.27552825814757 38.645491502812526</point>
+              <point>106.3 38.8</point>
+              <point>106.3 40.8</point>
+              <point>106.27552825814757 40.95450849718747</point>
+              <point>106.20450849718748 41.093892626146236</point>
+              <point>106.09389262614623 41.20450849718747</point>
+              <point>105.95450849718748 41.275528258147574</point>
+              <point>105.8 41.3</point>
+              <point>49.2 41.3</point>
+              <point>49.04549150281253 41.275528258147574</point>
+              <point>48.906107373853764 41.20450849718747</point>
+              <point>48.79549150281253 41.093892626146236</point>
+              <point>48.724471741852426 40.95450849718747</point>
+              <point>48.7 40.8</point>
+            </polyline>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <polyline>
+              <height>0.15</height>
+              <point>48.7 38.8</point>
+              <point>48.724471741852426 38.645491502812526</point>
+              <point>48.79549150281253 38.50610737385376</point>
+              <point>48.906107373853764 38.395491502812526</point>
+              <point>49.04549150281253 38.32447174185242</point>
+              <point>49.2 38.3</point>
+              <point>105.8 38.3</point>
+              <point>105.95450849718748 38.32447174185242</point>
+              <point>106.09389262614623 38.395491502812526</point>
+              <point>106.20450849718748 38.50610737385376</point>
+              <point>106.27552825814757 38.645491502812526</point>
+              <point>106.3 38.8</point>
+              <point>106.3 40.8</point>
+              <point>106.27552825814757 40.95450849718747</point>
+              <point>106.20450849718748 41.093892626146236</point>
+              <point>106.09389262614623 41.20450849718747</point>
+              <point>105.95450849718748 41.275528258147574</point>
+              <point>105.8 41.3</point>
+              <point>49.2 41.3</point>
+              <point>49.04549150281253 41.275528258147574</point>
+              <point>48.906107373853764 41.20450849718747</point>
+              <point>48.79549150281253 41.093892626146236</point>
+              <point>48.724471741852426 40.95450849718747</point>
+              <point>48.7 40.8</point>
+            </polyline>
+          </geometry>
+          <material>
+            <ambient>0.70 0.70 0.68 1</ambient>
+            <diffuse>0.76 0.76 0.73 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="sidewalk_47">
+      <static>true</static>
+      <pose>0 0 5.01 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <polyline>
+              <height>0.15</height>
+              <point>48.7 4.2</point>
+              <point>48.724471741852426 4.045491502812527</point>
+              <point>48.79549150281253 3.9061073738537635</point>
+              <point>48.906107373853764 3.7954915028125265</point>
+              <point>49.04549150281253 3.7244717418524234</point>
+              <point>49.2 3.7</point>
+              <point>51.2 3.7</point>
+              <point>51.354508497187474 3.7244717418524234</point>
+              <point>51.49389262614624 3.7954915028125265</point>
+              <point>51.604508497187474 3.9061073738537635</point>
+              <point>51.67552825814758 4.045491502812527</point>
+              <point>51.7 4.2</point>
+              <point>51.7 40.8</point>
+              <point>51.67552825814758 40.95450849718747</point>
+              <point>51.604508497187474 41.093892626146236</point>
+              <point>51.49389262614624 41.20450849718747</point>
+              <point>51.354508497187474 41.275528258147574</point>
+              <point>51.2 41.3</point>
+              <point>49.2 41.3</point>
+              <point>49.04549150281253 41.275528258147574</point>
+              <point>48.906107373853764 41.20450849718747</point>
+              <point>48.79549150281253 41.093892626146236</point>
+              <point>48.724471741852426 40.95450849718747</point>
+              <point>48.7 40.8</point>
+            </polyline>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <polyline>
+              <height>0.15</height>
+              <point>48.7 4.2</point>
+              <point>48.724471741852426 4.045491502812527</point>
+              <point>48.79549150281253 3.9061073738537635</point>
+              <point>48.906107373853764 3.7954915028125265</point>
+              <point>49.04549150281253 3.7244717418524234</point>
+              <point>49.2 3.7</point>
+              <point>51.2 3.7</point>
+              <point>51.354508497187474 3.7244717418524234</point>
+              <point>51.49389262614624 3.7954915028125265</point>
+              <point>51.604508497187474 3.9061073738537635</point>
+              <point>51.67552825814758 4.045491502812527</point>
+              <point>51.7 4.2</point>
+              <point>51.7 40.8</point>
+              <point>51.67552825814758 40.95450849718747</point>
+              <point>51.604508497187474 41.093892626146236</point>
+              <point>51.49389262614624 41.20450849718747</point>
+              <point>51.354508497187474 41.275528258147574</point>
+              <point>51.2 41.3</point>
+              <point>49.2 41.3</point>
+              <point>49.04549150281253 41.275528258147574</point>
+              <point>48.906107373853764 41.20450849718747</point>
+              <point>48.79549150281253 41.093892626146236</point>
+              <point>48.724471741852426 40.95450849718747</point>
+              <point>48.7 40.8</point>
+            </polyline>
+          </geometry>
+          <material>
+            <ambient>0.70 0.70 0.68 1</ambient>
+            <diffuse>0.76 0.76 0.73 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="sidewalk_49">
+      <static>true</static>
+      <pose>0 0 5.01 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <polyline>
+              <height>0.15</height>
+              <point>48.7 49.2</point>
+              <point>48.724471741852426 49.04549150281253</point>
+              <point>48.79549150281253 48.906107373853764</point>
+              <point>48.906107373853764 48.79549150281253</point>
+              <point>49.04549150281253 48.724471741852426</point>
+              <point>49.2 48.7</point>
+              <point>105.8 48.7</point>
+              <point>105.95450849718748 48.724471741852426</point>
+              <point>106.09389262614623 48.79549150281253</point>
+              <point>106.20450849718748 48.906107373853764</point>
+              <point>106.27552825814757 49.04549150281253</point>
+              <point>106.3 49.2</point>
+              <point>106.3 51.2</point>
+              <point>106.27552825814757 51.354508497187474</point>
+              <point>106.20450849718748 51.49389262614624</point>
+              <point>106.09389262614623 51.604508497187474</point>
+              <point>105.95450849718748 51.67552825814758</point>
+              <point>105.8 51.7</point>
+              <point>49.2 51.7</point>
+              <point>49.04549150281253 51.67552825814758</point>
+              <point>48.906107373853764 51.604508497187474</point>
+              <point>48.79549150281253 51.49389262614624</point>
+              <point>48.724471741852426 51.354508497187474</point>
+              <point>48.7 51.2</point>
+            </polyline>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <polyline>
+              <height>0.15</height>
+              <point>48.7 49.2</point>
+              <point>48.724471741852426 49.04549150281253</point>
+              <point>48.79549150281253 48.906107373853764</point>
+              <point>48.906107373853764 48.79549150281253</point>
+              <point>49.04549150281253 48.724471741852426</point>
+              <point>49.2 48.7</point>
+              <point>105.8 48.7</point>
+              <point>105.95450849718748 48.724471741852426</point>
+              <point>106.09389262614623 48.79549150281253</point>
+              <point>106.20450849718748 48.906107373853764</point>
+              <point>106.27552825814757 49.04549150281253</point>
+              <point>106.3 49.2</point>
+              <point>106.3 51.2</point>
+              <point>106.27552825814757 51.354508497187474</point>
+              <point>106.20450849718748 51.49389262614624</point>
+              <point>106.09389262614623 51.604508497187474</point>
+              <point>105.95450849718748 51.67552825814758</point>
+              <point>105.8 51.7</point>
+              <point>49.2 51.7</point>
+              <point>49.04549150281253 51.67552825814758</point>
+              <point>48.906107373853764 51.604508497187474</point>
+              <point>48.79549150281253 51.49389262614624</point>
+              <point>48.724471741852426 51.354508497187474</point>
+              <point>48.7 51.2</point>
+            </polyline>
+          </geometry>
+          <material>
+            <ambient>0.70 0.70 0.68 1</ambient>
+            <diffuse>0.76 0.76 0.73 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="sidewalk_51">
+      <static>true</static>
+      <pose>0 0 5.01 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <polyline>
+              <height>0.15</height>
+              <point>48.7 49.2</point>
+              <point>48.724471741852426 49.04549150281253</point>
+              <point>48.79549150281253 48.906107373853764</point>
+              <point>48.906107373853764 48.79549150281253</point>
+              <point>49.04549150281253 48.724471741852426</point>
+              <point>49.2 48.7</point>
+              <point>51.2 48.7</point>
+              <point>51.354508497187474 48.724471741852426</point>
+              <point>51.49389262614624 48.79549150281253</point>
+              <point>51.604508497187474 48.906107373853764</point>
+              <point>51.67552825814758 49.04549150281253</point>
+              <point>51.7 49.2</point>
+              <point>51.7 95.8</point>
+              <point>51.67552825814758 95.95450849718748</point>
+              <point>51.604508497187474 96.09389262614623</point>
+              <point>51.49389262614624 96.20450849718748</point>
+              <point>51.354508497187474 96.27552825814757</point>
+              <point>51.2 96.3</point>
+              <point>49.2 96.3</point>
+              <point>49.04549150281253 96.27552825814757</point>
+              <point>48.906107373853764 96.20450849718748</point>
+              <point>48.79549150281253 96.09389262614623</point>
+              <point>48.724471741852426 95.95450849718748</point>
+              <point>48.7 95.8</point>
+            </polyline>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <polyline>
+              <height>0.15</height>
+              <point>48.7 49.2</point>
+              <point>48.724471741852426 49.04549150281253</point>
+              <point>48.79549150281253 48.906107373853764</point>
+              <point>48.906107373853764 48.79549150281253</point>
+              <point>49.04549150281253 48.724471741852426</point>
+              <point>49.2 48.7</point>
+              <point>51.2 48.7</point>
+              <point>51.354508497187474 48.724471741852426</point>
+              <point>51.49389262614624 48.79549150281253</point>
+              <point>51.604508497187474 48.906107373853764</point>
+              <point>51.67552825814758 49.04549150281253</point>
+              <point>51.7 49.2</point>
+              <point>51.7 95.8</point>
+              <point>51.67552825814758 95.95450849718748</point>
+              <point>51.604508497187474 96.09389262614623</point>
+              <point>51.49389262614624 96.20450849718748</point>
+              <point>51.354508497187474 96.27552825814757</point>
+              <point>51.2 96.3</point>
+              <point>49.2 96.3</point>
+              <point>49.04549150281253 96.27552825814757</point>
+              <point>48.906107373853764 96.20450849718748</point>
+              <point>48.79549150281253 96.09389262614623</point>
+              <point>48.724471741852426 95.95450849718748</point>
+              <point>48.7 95.8</point>
+            </polyline>
+          </geometry>
+          <material>
+            <ambient>0.70 0.70 0.68 1</ambient>
+            <diffuse>0.76 0.76 0.73 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <include>
+      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/House 1</uri>
+      <name>house_1_130</name>
+      <pose>61.7400 22.7600 5.0100 0.0000 0.0000 -1.5700</pose>
+    </include>
+    <include>
+      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/House 2</uri>
+      <name>house_2_135</name>
+      <pose>76.7100 13.4000 5.0100 0.0000 0.0000 0.0000</pose>
+    </include>
+    <include>
+      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Ambulance</uri>
+      <name>ambulance_136</name>
+      <pose>63.9900 7.0600 5.0100 0.0000 0.0000 -2.1400</pose>
+    </include>
+    <include>
+      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Hatchback</uri>
+      <name>hatchback_139</name>
+      <pose>61.9000 -12.3600 5.0100 0.0000 0.0000 0.0000</pose>
+    </include>
+    <include>
+      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Law office</uri>
+      <name>law_office_259</name>
+      <pose>8.4700 9.3560 5.0100 0.0000 0.0000 0.0000</pose>
+    </include>
+    <include>
+      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Thrift shop</uri>
+      <name>thrift_shop_260</name>
+      <pose>1.3500 9.3560 5.0100 0.0000 0.0000 0.0000</pose>
+    </include>
+    <include>
+      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Salon</uri>
+      <name>salon_261</name>
+      <pose>15.7000 9.3560 5.0100 0.0000 0.0000 0.0000</pose>
+    </include>
+    <include>
+      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/OSRF First Office</uri>
+      <name>osrf_first_office_264</name>
+      <pose>27.0030 20.1500 5.0100 0.0000 0.0000 1.5700</pose>
+    </include>
+    <include>
+      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Postbox</uri>
+      <name>postbox_269</name>
+      <pose>24.0000 4.3300 5.1600 0.0000 0.0000 3.1400</pose>
+    </include>
+    <include>
+      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Fast Food</uri>
+      <name>fast_food_270</name>
+      <pose>28.2500 -13.9300 5.0100 0.0000 0.0000 0.0000</pose>
+    </include>
+    <include>
+      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Dumpster</uri>
+      <name>dumpster_271</name>
+      <pose>15.9400 -13.6300 5.0100 0.0000 0.0000 3.1400</pose>
+    </include>
+    <include>
+      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Fire hydrant</uri>
+      <name>fire_hydrant_272</name>
+      <pose>38.5000 -4.3800 5.1600 0.0000 0.0000 0.0000</pose>
+    </include>
+    <include>
+      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Radio tower</uri>
+      <name>radio_tower_301</name>
+      <pose>14.0000 -22.5000 6.5897 0.0000 0.0000 0.0000</pose>
+    </include>
+    <include>
+      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Stop Sign</uri>
+      <name>stop_sign_495</name>
+      <pose>41.3000 -41.3000 5.0100 0.0000 0.0000 3.1400</pose>
+    </include>
+    <include>
+      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Lamp Post</uri>
+      <name>lamp_post_503</name>
+      <pose>9.0000 3.7000 5.0100 0.0000 0.0000 0.0000</pose>
+    </include>
+    <include>
+      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Lamp Post</uri>
+      <name>lamp_post_504</name>
+      <pose>21.0000 -3.7000 5.0100 0.0000 0.0000 3.1400</pose>
+    </include>
+    <include>
+      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Lamp Post</uri>
+      <name>lamp_post_505</name>
+      <pose>27.0000 3.7000 5.0100 0.0000 0.0000 0.0000</pose>
+    </include>
+    <include>
+      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Lamp Post</uri>
+      <name>lamp_post_506</name>
+      <pose>58.0000 -3.7000 5.0100 0.0000 0.0000 3.1400</pose>
+    </include>
+    <include>
+      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Lamp Post</uri>
+      <name>lamp_post_507</name>
+      <pose>71.0000 3.7000 5.0100 0.0000 0.0000 0.0000</pose>
+    </include>
+    <include>
+      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Lamp Post</uri>
+      <name>lamp_post_508</name>
+      <pose>84.0000 -3.7000 5.0100 0.0000 0.0000 3.1400</pose>
+    </include>
+    <include>
+      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/SUV</uri>
+      <name>suv_600</name>
+      <pose>42.4500 -24.3627 5.0100 0.0000 0.0000 -1.5708</pose>
+    </include>
+    <include>
+      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Hatchback blue</uri>
+      <name>hatchback_blue_601</name>
+      <pose>47.5500 -13.4413 5.0100 0.0000 0.0000 -1.5708</pose>
+    </include>
+    <include>
+      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Hatchback red copy</uri>
+      <name>hatchback_red_604</name>
+      <pose>42.4500 10.6685 5.0100 0.0000 0.0000 -1.5708</pose>
+    </include>
+    <include>
+      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/SUV</uri>
+      <name>suv_605</name>
+      <pose>47.5500 26.5933 5.0100 0.0000 0.0000 -1.5708</pose>
+    </include>
+    <include>
+      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pickup</uri>
+      <name>pickup_620</name>
+      <pose>58.4310 42.4500 5.0100 0.0000 0.0000 3.1416</pose>
+    </include>
+    <include>
+      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree</uri>
+      <name>oak_tree_133</name>
+      <pose>57.9700 10.7200 5.0100 0.0000 0.0000 3.0600</pose>
+    </include>
+    <include>
+      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree</uri>
+      <name>oak_tree_141</name>
+      <pose>74.9500 -8.2900 5.0100 0.0000 0.0000 0.5347</pose>
+    </include>
+    <include>
+      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <name>pine_tree_308</name>
+      <pose>13.0000 -8.0000 5.0100 0.0000 0.0000 2.5824</pose>
+    </include>
+    <include>
+      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree</uri>
+      <name>oak_tree_134</name>
+      <pose>53.5600 34.0800 5.0100 0.0000 0.0000 1.1600</pose>
+    </include>
+    <include>
+      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <name>pine_tree_307</name>
+      <pose>8.0000 -8.0000 5.0100 0.0000 0.0000 1.1197</pose>
+    </include>
+    <include>
+      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree</uri>
+      <name>oak_tree_268</name>
+      <pose>31.4900 35.8900 5.0100 0.0000 0.0000 -3.0300</pose>
+    </include>
+    <include>
+      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <name>pine_tree_266</name>
+      <pose>18.7000 29.3300 5.0100 0.0000 0.0000 2.8155</pose>
+    </include>
+    <include>
+      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <name>pine_tree_267</name>
+      <pose>22.5600 34.5800 5.0100 0.0000 0.0000 2.1113</pose>
+    </include>
+    <include>
+      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <name>pine_tree_306</name>
+      <pose>3.0000 -8.0000 5.0100 0.0000 0.0000 1.2350</pose>
+    </include>
+  </world>
+</sdf>
