@@ -1,76 +1,114 @@
 #!/usr/bin/env python3
-import rclpy
-from rclpy.node import Node
-from sensor_msgs.msg import Image as ROSImage
-from std_msgs.msg import String
-from cv_bridge import CvBridge
-import cv2
-from ollama import Client
+import base64
 import json
+import os
 import threading
 import time
 
+import cv2
+import httpx
+import rclpy
+from cv_bridge import CvBridge
+from openai import BadRequestError, OpenAI
+from rclpy.node import Node
+from sensor_msgs.msg import Image as ROSImage
+from std_msgs.msg import String
+
 from robot_tools import (
     ROBOT_TOOLS,
-    ValidatorAssessment,
     VALIDATOR_SYSTEM_PROMPT,
-    validate_tool_call,
+    ValidatorAssessment,
     build_lfm_command,
+    validate_tool_call,
 )
+
+# ==============================================================================
+# KONFIGURACJA POŁĄCZENIA
+# Zmień LOCAL = False, ustaw REMOTE_BASE_URL / REMOTE_MODEL oraz zmienną
+# środowiskową OPENAI_API_KEY, aby przełączyć się na zdalny serwer HTTPS.
+# ==============================================================================
+LOCAL = True
+
+# Lokalny serwer Ollama (endpoint kompatybilny z OpenAI API pod /v1)
+LOCAL_SERVER_ORIGIN = "http://192.168.100.18:11434"
+LOCAL_BASE_URL = f"{LOCAL_SERVER_ORIGIN}/v1"
+LOCAL_MODEL_BRAIN = "SpeakLeash/bielik-11b-v3.0-instruct:Q4_K_M"
+LOCAL_MODEL_LFM = "lfm3-vl:2b"
+LOCAL_MODEL_QWEN = "qwen3-vl:8b"
+
+# Zdalny serwer HTTPS kompatybilny z OpenAI API (np. serwer uczelni / OpenAI)
+REMOTE_BASE_URL = "https://api.openai.com/v1"
+REMOTE_MODEL = "gpt-4o"
+API_KEY_ENV_VAR = "OPENAI_API_KEY"
 
 
 class AIBrainNode(Node):
     def __init__(self):
         super().__init__('ai_brain_node')
 
-        self.IP_SERVER = "192.168.100.18"
-        self.remote_client = Client(host=f"http://{self.IP_SERVER}:11434")
-        self.MODEL_BRAIN = 'SpeakLeash/bielik-11b-v3.0-instruct:Q4_K_M'
-
-        self.MODEL_LFM = 'lfm3-vl:2b'
-        self.MODEL_QWEN = 'qwen3-vl:8b'
-
+        self.is_local = bool(LOCAL)
         self.NUM_CTX = 16384
         self.TOKEN_THRESHOLD = int(self.NUM_CTX * 0.85)
         self.ENABLE_THINKING = False
+        self._checked_local_ctx = False
 
-        print("\n=== LARRY EJAJ  ===")
-        user_goal = input("1. Podaj cel robota: ")
-        print(
-            "\nDostępne modele wizyjne:\n"
-            f"  1 - {self.MODEL_LFM} (LFM decyzyjny)\n"
-            f"  2 - {self.MODEL_QWEN} (Qwen - narzędzia JSON + walidator)\n"
-            f"  3 - {self.MODEL_LFM} (LFM ogólny - narzędzia JSON + walidator)"
-        )
-
-        model_choice = ""
-        while model_choice not in ("1", "2", "3"):
-            model_choice = input("2. Wybierz opcję (1, 2 lub 3): ").strip()
-
-        if model_choice == "2":
-            self.MODEL_VISION = self.MODEL_QWEN
-            self.use_tools = True
-        elif model_choice == "3":
-            self.MODEL_VISION = self.MODEL_LFM
-            self.use_tools = True
+        if self.is_local:
+            self.base_url = LOCAL_BASE_URL
+            api_key = "ollama"
         else:
-            self.MODEL_VISION = self.MODEL_LFM
-            self.use_tools = False
+            self.base_url = REMOTE_BASE_URL
+            api_key = os.environ.get(API_KEY_ENV_VAR, "").strip()
+            if not api_key:
+                raise RuntimeError(
+                    f"Brak klucza API! Ustaw zmienną środowiskową {API_KEY_ENV_VAR} "
+                    "przed uruchomieniem w trybie zdalnym (LOCAL=False)."
+                )
 
-        # Sprawdzenie capabilities modelu na serwerze Ollama
-        try:
-            model_info = self.remote_client.show(self.MODEL_VISION)
-            caps = getattr(model_info, 'capabilities', None) or []
-        except Exception:
-            caps = []
+        self.client = OpenAI(base_url=self.base_url, api_key=api_key)
 
-        self.supports_thinking = 'thinking' in caps
-        self.supports_tools = 'tools' in caps
+        print("\n=== LARRY EJAJ ===")
+        endpoint_label = f"LOCAL Ollama ({self.base_url})" if self.is_local else f"REMOTE HTTPS ({self.base_url})"
+        print(f"Serwer: {endpoint_label}")
+        user_goal = input("1. Podaj cel robota: ")
 
-        if self.use_tools and not self.supports_tools:
-            self.get_logger().warning(
-                f"Uwaga: model {self.MODEL_VISION} nie zgłasza 'tools' w capabilities ({caps})!"
+        if self.is_local:
+            self.MODEL_TRANSLATOR = LOCAL_MODEL_BRAIN
+            print(
+                "\nDostępne modele wizyjne (LOCAL):\n"
+                f"  1 - {LOCAL_MODEL_LFM} (LFM decyzyjny)\n"
+                f"  2 - {LOCAL_MODEL_QWEN} (Qwen - narzędzia JSON + walidator)\n"
+                f"  3 - {LOCAL_MODEL_LFM} (LFM ogólny - narzędzia JSON + walidator)"
             )
+
+            model_choice = ""
+            while model_choice not in ("1", "2", "3"):
+                model_choice = input("2. Wybierz opcję (1, 2 lub 3): ").strip()
+
+            if model_choice == "2":
+                self.MODEL_VISION = LOCAL_MODEL_QWEN
+                self.use_tools = True
+            elif model_choice == "3":
+                self.MODEL_VISION = LOCAL_MODEL_LFM
+                self.use_tools = True
+            else:
+                self.MODEL_VISION = LOCAL_MODEL_LFM
+                self.use_tools = False
+
+            caps = self._fetch_local_capabilities(self.MODEL_VISION)
+            self.supports_thinking = 'thinking' in caps
+            self.supports_tools = 'tools' in caps
+
+            if self.use_tools and not self.supports_tools:
+                self.get_logger().warning(
+                    f"Uwaga: model {self.MODEL_VISION} nie zgłasza 'tools' w capabilities ({caps})!"
+                )
+        else:
+            self.MODEL_VISION = REMOTE_MODEL
+            self.MODEL_TRANSLATOR = REMOTE_MODEL
+            self.use_tools = True
+            self.supports_thinking = False
+            self.supports_tools = True
+            print(f"Model zdalny (tłumaczenie + wizja + walidator): {self.MODEL_VISION}")
 
         if self.use_tools:
             self.system_prompt = (
@@ -104,29 +142,110 @@ class AIBrainNode(Node):
 
         mode_name = "TOOLS (JSON) + VALIDATOR" if self.use_tools else "DISCRETE (1 słowo)"
         self.get_logger().info(
-            f"Mózg gotowy [{self.MODEL_VISION} | {mode_name}], limit pamięci: {self.NUM_CTX} tokenów. "
+            f"Mózg gotowy [{self.MODEL_VISION} | {mode_name} | {endpoint_label}], "
+            f"limit pamięci: {self.NUM_CTX} tokenów. "
             "Czekam na sygnał gotowości od sterownika..."
         )
 
-    def setup_brain(self, polish_goal):
-        print("\nBielik tłumaczy...")
-        brain_response = self.remote_client.chat(
-            model=self.MODEL_BRAIN,
-            messages=[
+    def _fetch_local_capabilities(self, model_name: str):
+        try:
+            resp = httpx.post(
+                f"{LOCAL_SERVER_ORIGIN}/api/show",
+                json={"model": model_name},
+                timeout=5.0,
+            )
+            if resp.status_code == 200:
+                return resp.json().get("capabilities") or []
+        except Exception:
+            pass
+        return []
+
+    def _unload_local_model(self, model_name: str):
+        """Zwalnia model (np. Bielika) z VRAM na lokalnym serwerze Ollama."""
+        try:
+            httpx.post(
+                f"{LOCAL_SERVER_ORIGIN}/api/generate",
+                json={"model": model_name, "keep_alive": 0},
+                timeout=10.0,
+            )
+        except Exception as e:
+            self.get_logger().warning(f"Nie udało się wyładować modelu {model_name} z VRAM: {e}")
+
+    def _check_local_context_length(self):
+        if not self.is_local or self._checked_local_ctx:
+            return
+        self._checked_local_ctx = True
+        try:
+            resp = httpx.get(f"{LOCAL_SERVER_ORIGIN}/api/ps", timeout=5.0)
+            if resp.status_code != 200:
+                return
+            for m in resp.json().get("models", []):
+                if m.get("name") == self.MODEL_VISION or m.get("model") == self.MODEL_VISION:
+                    ctx_len = m.get("context_length")
+                    if isinstance(ctx_len, int) and ctx_len < self.NUM_CTX:
+                        self.get_logger().warning(
+                            f"Uwaga: Ollama załadowała {self.MODEL_VISION} z context_length={ctx_len} "
+                            f"(zamiast {self.NUM_CTX}), ponieważ endpoint /v1 używa domyślnego kontekstu serwera. "
+                            f"Automatycznie dostosowuję limit pamięci do {ctx_len} tokenów "
+                            f"(ustaw OLLAMA_CONTEXT_LENGTH={self.NUM_CTX} na serwerze Ollama, aby zwiększyć limit)."
+                        )
+                        self.NUM_CTX = ctx_len
+                        self.TOKEN_THRESHOLD = int(self.NUM_CTX * 0.85)
+                    break
+        except Exception:
+            pass
+
+    def _local_extra_kwargs(self):
+        """Parametry specyficzne dla lokalnej Ollamy; puste dla zdalnego OpenAI API."""
+        if not self.is_local:
+            return {}
+        extra_body = {}
+        if self.supports_thinking:
+            extra_body["think"] = self.ENABLE_THINKING
+        return {"extra_body": extra_body} if extra_body else {}
+
+    @staticmethod
+    def _build_image_user_message(text: str, img_b64: str):
+        return {
+            "role": "user",
+            "content": [
+                {"type": "text", "text": text},
                 {
-                    'role': 'system',
-                    'content': (
-                        'Przetłumacz polecenie na język angielski, jeśli to możliwe bez straty informacji uprość. '
-                        'Pozbądź się zbędnych znaków, emocji czy emotek zawartych w poleceniu. '
-                        'Zwróć tylko JSON z kluczem "vision_prompt".'
-                    )
+                    "type": "image_url",
+                    "image_url": {"url": f"data:image/jpeg;base64,{img_b64}"},
                 },
-                {'role': 'user', 'content': polish_goal}
             ],
-            format='json',
-            keep_alive=0
-        )
-        brain_data = json.loads(brain_response.message.content)
+        }
+
+    def setup_brain(self, polish_goal: str):
+        translator_label = "Bielik" if self.is_local else self.MODEL_TRANSLATOR
+        print(f"\n{translator_label} tłumaczy...")
+
+        brain_kwargs = {
+            "model": self.MODEL_TRANSLATOR,
+            "messages": [
+                {
+                    "role": "system",
+                    "content": (
+                        "Przetłumacz polecenie na język angielski, jeśli to możliwe bez straty informacji uprość. "
+                        "Pozbądź się zbędnych znaków, emocji czy emotek zawartych w poleceniu. "
+                        'Zwróć tylko JSON z kluczem "vision_prompt".'
+                    ),
+                },
+                {"role": "user", "content": polish_goal},
+            ],
+            "response_format": {"type": "json_object"},
+        }
+        if not self.is_local:
+            brain_kwargs["temperature"] = 0.0
+
+        brain_response = self.client.chat.completions.create(**brain_kwargs)
+        raw_content = (brain_response.choices[0].message.content or "").strip()
+
+        if self.is_local:
+            self._unload_local_model(self.MODEL_TRANSLATOR)
+
+        brain_data = json.loads(raw_content)
         self.raw_goal = brain_data["vision_prompt"].strip()
 
         if self.use_tools:
@@ -140,8 +259,8 @@ class AIBrainNode(Node):
             )
 
         print("\n" + "=" * 50)
-        print(f"[BIELIK] CZYSTY CEL DLA WALIDATORA: '{self.raw_goal}'")
-        print(f"[BIELIK] PROMPT DLA MODELU:        '{final_prompt}'")
+        print(f"[{translator_label.upper()}] CZYSTY CEL DLA WALIDATORA: '{self.raw_goal}'")
+        print(f"[{translator_label.upper()}] PROMPT DLA MODELU:        '{final_prompt}'")
         print("=" * 50 + "\n")
 
         return final_prompt
@@ -158,46 +277,68 @@ class AIBrainNode(Node):
                 thread = threading.Thread(
                     target=self.process_and_execute,
                     args=(self.latest_frame.copy(),),
-                    daemon=True
+                    daemon=True,
                 )
                 thread.start()
             else:
                 self.get_logger().warning("Robot zatrzymany, ale brak ramki wideo!")
 
-    def assess_current_frame(self, img_bytes: bytes):
-        """Bezstanowa ocena bieżącej klatki (3 stany) na tej samej instancji modelu."""
+    def assess_current_frame(self, img_b64: str):
+        """Bezstanowa ocena bieżącej klatki (3 stany) przez OpenAI-compatible API."""
         try:
+            schema = ValidatorAssessment.model_json_schema()
+            schema["additionalProperties"] = False
+
             validator_kwargs = {
                 "model": self.MODEL_VISION,
                 "messages": [
                     {"role": "system", "content": VALIDATOR_SYSTEM_PROMPT},
-                    {
-                        "role": "user",
-                        "content": f"Exact goal to evaluate: {self.raw_goal}",
-                        "images": [img_bytes],
-                    },
+                    self._build_image_user_message(
+                        f"Exact goal to evaluate: {self.raw_goal}",
+                        img_b64,
+                    ),
                 ],
-                "format": ValidatorAssessment.model_json_schema(),
-                "options": {
-                    "temperature": 0.1,
-                    "num_predict": 3272,
-                    "num_ctx": self.NUM_CTX,
-                    "num_gpu": 99,
+                "response_format": {
+                    "type": "json_schema",
+                    "json_schema": {
+                        "name": "validator_assessment",
+                        "strict": True,
+                        "schema": schema,
+                    },
                 },
+                "temperature": 0.1,
+                "max_tokens": 3272,
+                **self._local_extra_kwargs(),
             }
-            if self.supports_thinking:
-                validator_kwargs["think"] = False
 
-            response = self.remote_client.chat(**validator_kwargs)
-            assessment = ValidatorAssessment.model_validate_json(response.message.content.strip())
+            try:
+                response = self.client.chat.completions.create(**validator_kwargs)
+            except BadRequestError:
+                # Fallback dla serwerów OpenAI-compatible nieobsługujących json_schema
+                validator_kwargs["response_format"] = {"type": "json_object"}
+                response = self.client.chat.completions.create(**validator_kwargs)
+
+            raw_json = (response.choices[0].message.content or "").strip()
+            assessment = ValidatorAssessment.model_validate_json(raw_json)
             self.get_logger().info(f"[WALIDATOR] status={assessment.status} | {assessment.reason}")
             return assessment
         except Exception as e:
             self.get_logger().warning(f"[WALIDATOR] Błąd oceny klatki (pomijam): {e}")
             return None
 
-    def cleanup_history(self, total_tokens):
-        images_count = sum(1 for msg in self.history if isinstance(msg, dict) and 'images' in msg)
+    @staticmethod
+    def _count_history_images(history) -> int:
+        count = 0
+        for msg in history:
+            content = msg.get("content") if isinstance(msg, dict) else None
+            if isinstance(content, list):
+                count += sum(
+                    1 for part in content if isinstance(part, dict) and part.get("type") == "image_url"
+                )
+        return count
+
+    def cleanup_history(self, total_tokens: int):
+        images_count = self._count_history_images(self.history)
         self.get_logger().info(
             f"[Pamięć] Zużyto {total_tokens}/{self.NUM_CTX} tokenów (obrazy w historii: {images_count})"
         )
@@ -208,9 +349,21 @@ class AIBrainNode(Node):
         # 1. Usuwamy paczkę 4 najstarszych obrazów naraz, żeby nie niszczyć KV cache co turę
         removed_images = 0
         for msg in self.history[1:]:
-            if isinstance(msg, dict) and 'images' in msg:
-                del msg['images']
-                removed_images += 1
+            if not isinstance(msg, dict):
+                continue
+            content = msg.get("content")
+            if isinstance(content, list):
+                new_content = []
+                for part in content:
+                    if (
+                        isinstance(part, dict)
+                        and part.get("type") == "image_url"
+                        and removed_images < 4
+                    ):
+                        removed_images += 1
+                        continue
+                    new_content.append(part)
+                msg["content"] = new_content
                 if removed_images >= 4:
                     break
 
@@ -224,7 +377,7 @@ class AIBrainNode(Node):
         # 2. Jeśli nie ma już obrazów, usuwamy całą najstarszą turę (user + assistant + ewentualne tool)
         if len(self.history) > 4:
             end_idx = 2
-            while end_idx < len(self.history) and self.history[end_idx].get('role') != 'user':
+            while end_idx < len(self.history) and self.history[end_idx].get("role") != "user":
                 end_idx += 1
 
             if end_idx < len(self.history):
@@ -240,12 +393,12 @@ class AIBrainNode(Node):
             self.is_thinking = False
             return
 
-        img_bytes = buffer.tobytes()
+        img_b64 = base64.b64encode(buffer.tobytes()).decode("ascii")
 
-        # 1. Najpierw klatka trafia do bezstanowego walidatora (w trybie narzędziowym: Qwen i LFM ogólny)
+        # 1. Najpierw klatka trafia do bezstanowego walidatora (w trybie narzędziowym)
         prompt_for_turn = self.strict_vision_prompt
         if self.use_tools:
-            assessment = self.assess_current_frame(img_bytes)
+            assessment = self.assess_current_frame(img_b64)
             if assessment is not None:
                 prompt_for_turn = (
                     f"{self.strict_vision_prompt}\n"
@@ -254,45 +407,53 @@ class AIBrainNode(Node):
                 )
 
         history_len_before = len(self.history)
-        user_message = {
-            'role': 'user',
-            'content': prompt_for_turn,
-            'images': [img_bytes]
-        }
+        user_message = self._build_image_user_message(prompt_for_turn, img_b64)
         self.history.append(user_message)
 
         try:
             chat_kwargs = {
                 "model": self.MODEL_VISION,
                 "messages": self.history,
-                "options": {
-                    "temperature": 0.35,
-                    "repeat_penalty": 1.1,
-                    "num_predict": 3272,
-                    "num_ctx": self.NUM_CTX,
-                    "num_gpu": 99
-                }
+                "temperature": 0.35,
+                "max_tokens": 3272,
+                **self._local_extra_kwargs(),
             }
 
             if self.use_tools:
                 chat_kwargs["tools"] = ROBOT_TOOLS
-                if self.supports_thinking:
-                    chat_kwargs["think"] = self.ENABLE_THINKING
 
             # 2. Następnie klatka + podstawowy prompt + odpowiedź walidatora trafiają do głównego modelu
-            vision_response = self.remote_client.chat(**chat_kwargs)
+            vision_response = self.client.chat.completions.create(**chat_kwargs)
+            self._check_local_context_length()
 
-            prompt_tokens = getattr(vision_response, 'prompt_eval_count', 0) or 0
-            eval_tokens = getattr(vision_response, 'eval_count', 0) or 0
-            total_tokens = prompt_tokens + eval_tokens
+            usage = getattr(vision_response, "usage", None)
+            if usage is not None:
+                total_tokens = usage.total_tokens or (
+                    (usage.prompt_tokens or 0) + (usage.completion_tokens or 0)
+                )
+            else:
+                total_tokens = 0
 
-            assistant_msg = vision_response.message.model_dump(exclude_none=True)
+            message = vision_response.choices[0].message
+            assistant_msg = {"role": "assistant", "content": message.content or ""}
+            if message.tool_calls:
+                assistant_msg["tool_calls"] = [
+                    {
+                        "id": tc.id,
+                        "type": tc.type,
+                        "function": {
+                            "name": tc.function.name,
+                            "arguments": tc.function.arguments,
+                        },
+                    }
+                    for tc in message.tool_calls
+                ]
             self.history.append(assistant_msg)
 
             if self.use_tools:
-                cmd_payload = self._handle_tool_response(vision_response.message)
+                cmd_payload = self._handle_tool_response(message)
             else:
-                cmd_payload = self._handle_discrete_response(vision_response.message)
+                cmd_payload = self._handle_discrete_response(message)
 
             self.cleanup_history(total_tokens)
 
@@ -302,13 +463,13 @@ class AIBrainNode(Node):
 
         except Exception as e:
             del self.history[history_len_before:]
-            self.get_logger().error(f"Ollama error: {e}")
+            self.get_logger().error(f"API error: {e}")
 
         finally:
             self.is_thinking = False
 
     def _handle_tool_response(self, message):
-        tool_calls = getattr(message, 'tool_calls', None)
+        tool_calls = getattr(message, "tool_calls", None)
 
         print("\n" + "-" * 50)
         if tool_calls:
@@ -328,10 +489,19 @@ class AIBrainNode(Node):
                 )
 
             self.history.append({
-                'role': 'tool',
-                'tool_name': func_name,
-                'content': tool_feedback
+                "role": "tool",
+                "tool_call_id": tool_call.id,
+                "content": tool_feedback,
             })
+
+            # OpenAI API wymaga odpowiedzi dla każdego tool_call_id z wiadomości asystenta
+            for extra_tc in tool_calls[1:]:
+                self.history.append({
+                    "role": "tool",
+                    "tool_call_id": extra_tc.id,
+                    "content": "Ignored: only one tool call is executed per turn.",
+                })
+
             return cmd_payload
 
         raw_text = (message.content or "").strip()
