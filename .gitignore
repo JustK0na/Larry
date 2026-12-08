@@ -34,3 +34,8 @@ cmake_install.cmake
 *.swp
 # gemini generated
 .venv_unified/
+
+# --- Videos ---
+videos/
+*.mp4
+
