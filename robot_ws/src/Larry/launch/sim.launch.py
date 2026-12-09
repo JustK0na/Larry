@@ -1,7 +1,7 @@
 import os
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
-from launch.actions import IncludeLaunchDescription
+from launch.actions import IncludeLaunchDescription, SetEnvironmentVariable
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch_ros.actions import Node
 import xacro
@@ -9,6 +9,11 @@ import xacro
 def generate_launch_description():
     pkg_name = 'Larry'
     pkg_share = get_package_share_directory(pkg_name)
+
+    models_dir = os.path.join(pkg_share, 'models')
+    existing_gz_path = os.environ.get('GZ_SIM_RESOURCE_PATH', '')
+    gz_resource_path = f"{models_dir}:{existing_gz_path}" if existing_gz_path else models_dir
+    set_gz_resource_path = SetEnvironmentVariable('GZ_SIM_RESOURCE_PATH', gz_resource_path)
 
     xacro_file = os.path.join(pkg_share, 'urdf', 'larry_bot.urdf.xacro')
     robot_desc = xacro.process_file(xacro_file).toxml()
@@ -64,6 +69,7 @@ def generate_launch_description():
     )
 
     return LaunchDescription([
+        set_gz_resource_path,
         gazebo,
         spawn_robot,
         ros_gz_bridge,

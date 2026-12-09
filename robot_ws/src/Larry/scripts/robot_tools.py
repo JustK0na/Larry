@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 import json
 from typing import Any, Literal, Dict, Tuple
-from pydantic import BaseModel, Field, ValidationError
+from pydantic import BaseModel, Field, ValidationError, field_validator
 
 # Wspólne limity bezpieczeństwa (spójne ze sterownikiem robot_driver.py)
 MAX_LINEAR_SPEED = 5
@@ -198,39 +198,77 @@ class ValidatorAssessment(BaseModel):
 
 
 DESCRIBER_SYSTEM_PROMPT = (
-    "You are a stateless visual scene describer for a mobile robot navigating outdoors. "
-    "Evaluate ONLY the single current forward-facing camera image so a text-only planner can steer without seeing it.\n"
-    "Use relative distances (very close, close, medium, far) and horizontal positions (left, center, right).\n"
-    "Remember: the robot cannot see its own body, so any surface or plain color filling the view is a foreign obstacle up close.\n"
-    'Return ONLY a JSON object with exactly 3 keys ("target_info", "surroundings", "drivable_path"), '
-    "keeping each value to 1 short factual sentence:\n"
-    '- "target_info": whether the exact goal target is visible, its bearing (left/center/right), and relative distance.\n'
-    '- "surroundings": key vehicles (with colors), buildings, road markings, sidewalks, and trees on LEFT, CENTER, and RIGHT.\n'
-    '- "drivable_path": clearest open direction to drive/turn and any immediate obstacle very close ahead.'
+    "You are a stateless, detailed visual scene describer for an outdoor camera mounted on a mobile robot. "
+    "Examine ONLY the single current forward-facing camera frame and describe what is visually present in detail.\n"
+    "Organize spatial observations using 5 horizontal directions "
+    "(Left, Left-Center, Center, Right-Center, Right) and 3 distance levels (close, medium, far). "
+    "You may omit any direction that has nothing notable.\n"
+    "Remember: the camera cannot see the robot's own body, so any surface or plain color filling the frame "
+    "belongs to a foreign object right in front of the camera.\n"
+    'Return ONLY a JSON object with exactly 2 string keys: "goal_observation" and "scene_description".'
 )
 
 
+def _coerce_description_value(v: Any) -> str:
+    """Normalizes string, dict, or list-of-dicts JSON values into clean readable text."""
+    if isinstance(v, str):
+        return v.strip()
+    if isinstance(v, dict):
+        lines = []
+        for k, val in v.items():
+            sub = _coerce_description_value(val)
+            if sub:
+                lines.append(f"{k}: {sub}")
+        return "\n".join(lines)
+    if isinstance(v, list):
+        lines = []
+        for item in v:
+            if isinstance(item, dict):
+                direction = item.get("direction") or item.get("sector") or item.get("zone")
+                distance = item.get("distance")
+                rest = {k: val for k, val in item.items() if k not in ("direction", "sector", "zone", "distance")}
+                body = (
+                    str(next(iter(rest.values())))
+                    if len(rest) == 1
+                    else ", ".join(f"{k}: {_coerce_description_value(val)}" for k, val in rest.items())
+                )
+                prefix = f"{direction} ({distance})" if direction and distance else (str(direction) if direction else "")
+                lines.append(f"{prefix}: {body}" if prefix else body)
+            else:
+                lines.append(str(item))
+        return "\n".join(lines)
+    return str(v)
+
+
 class SceneDescription(BaseModel):
-    target_info: str = Field(
+    goal_observation: str = Field(
         ...,
         min_length=5,
-        description="1 short sentence: is the exact goal target visible? State bearing (left/center/right) and relative distance (very close/close/medium/far).",
+        description=(
+            "Detailed visual observation strictly about the robot's goal: whether anything related to the goal "
+            "is visible, which of the 5 directions (Left, Left-Center, Center, Right-Center, Right) it appears in, "
+            "its distance (close, medium, far), and its visual appearance and surrounding context."
+        ),
     )
-    surroundings: str = Field(
+    scene_description: str = Field(
         ...,
-        min_length=5,
-        description="1 short sentence: key objects, vehicles (with colors), buildings, road markings, and trees on LEFT, CENTER, and RIGHT with relative distances.",
+        min_length=10,
+        description=(
+            "Detailed objective description of the camera frame across the 5 horizontal directions "
+            "(Left, Left-Center, Center, Right-Center, Right) with distances (close, medium, far). "
+            "Include colors, object/vehicle/building types, markings, walls, curbs, sidewalks, trees, and structures. "
+            "Omit directions that contain nothing notable."
+        ),
     )
-    drivable_path: str = Field(
-        ...,
-        min_length=5,
-        description="1 short sentence: clearest open direction to drive/turn and any immediate obstacle very close ahead.",
-    )
+
+    @field_validator("goal_observation", "scene_description", mode="before")
+    @classmethod
+    def _normalize_to_text(cls, v: Any) -> str:
+        return _coerce_description_value(v)
 
 
 def format_scene_description(desc: SceneDescription) -> str:
     return (
-        f"Target: {desc.target_info}\n"
-        f"Surroundings (L/C/R): {desc.surroundings}\n"
-        f"Drivable path & hazards: {desc.drivable_path}"
+        f"[GOAL OBSERVATION]\n{desc.goal_observation}\n\n"
+        f"[SCENE DESCRIPTION]\n{desc.scene_description}"
     )

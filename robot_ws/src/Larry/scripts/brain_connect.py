@@ -41,6 +41,13 @@ REMOTE_BASE_URL = "https://api.openai.com/v1"
 REMOTE_MODEL = "gpt-4o"
 API_KEY_ENV_VAR = "OPENAI_API_KEY"
 
+# Parametry próbkowania (Qwen3-VL-Thinking natywnie używa temp=1.0; dla modeli bez thinking możesz obniżyć do 0.2-0.3)
+TEMPERATURE = 0.8
+TOP_P = 0.95
+PRESENCE_PENALTY = 1.0
+MAX_TOKENS = 8192
+REQUEST_TIMEOUT = 120.0
+
 
 class AIBrainNode(Node):
     def __init__(self):
@@ -64,7 +71,7 @@ class AIBrainNode(Node):
                     "przed uruchomieniem w trybie zdalnym (LOCAL=False)."
                 )
 
-        self.client = OpenAI(base_url=self.base_url, api_key=api_key)
+        self.client = OpenAI(base_url=self.base_url, api_key=api_key, timeout=REQUEST_TIMEOUT)
 
         print("\n=== LARRY EJAJ ===")
         endpoint_label = f"LOCAL Ollama ({self.base_url})" if self.is_local else f"REMOTE HTTPS ({self.base_url})"
@@ -283,6 +290,51 @@ class AIBrainNode(Node):
             else:
                 self.get_logger().warning("Robot zatrzymany, ale brak ramki wideo!")
 
+    def _chat_with_retry(self, kwargs: dict, expect_tools: bool = False, label: str = "MODEL", parse_fn=None):
+        """Wywołuje chat.completions.create z ponowieniem, gdy model utnie odpowiedź (finish_reason=length) lub zwróci niepoprawny JSON / brak narzędzia."""
+        attempts = [
+            (kwargs.get("temperature", TEMPERATURE), kwargs.get("presence_penalty", PRESENCE_PENALTY)),
+            (1.0, 1.4),
+        ]
+        last_resp = None
+        for idx, (temp, pres_pen) in enumerate(attempts):
+            call_kwargs = dict(kwargs)
+            call_kwargs["temperature"] = temp
+            call_kwargs["presence_penalty"] = pres_pen
+            if idx > 0:
+                self.get_logger().warning(
+                    f"[{label}] Ponawiam próbę (temp={temp}, presence_penalty={pres_pen})..."
+                )
+            resp = self.client.chat.completions.create(**call_kwargs)
+            last_resp = resp
+            choice = resp.choices[0]
+            msg = choice.message
+            raw_content = (msg.content or "").strip()
+            has_tools = bool(getattr(msg, "tool_calls", None))
+            comp_tok = getattr(getattr(resp, "usage", None), "completion_tokens", None)
+
+            if choice.finish_reason == "length":
+                self.get_logger().warning(
+                    f"[{label}] Przerwano na limicie tokenów (finish_reason=length, completion_tokens={comp_tok})."
+                )
+                continue
+
+            if expect_tools:
+                if has_tools:
+                    return resp
+                continue
+
+            if raw_content:
+                if parse_fn is None:
+                    return resp
+                try:
+                    parse_fn(raw_content)
+                    return resp
+                except Exception as pe:
+                    self.get_logger().warning(f"[{label}] Niepoprawny JSON ({pe}) — ponawiam...")
+                    continue
+        return last_resp
+
     def assess_current_frame(self, img_b64: str):
         """Bezstanowa ocena bieżącej klatki (3 stany) przez OpenAI-compatible API."""
         try:
@@ -306,17 +358,29 @@ class AIBrainNode(Node):
                         "schema": schema,
                     },
                 },
-                "temperature": 0.1,
-                "max_tokens": 3272,
+                "temperature": TEMPERATURE,
+                "top_p": TOP_P,
+                "presence_penalty": PRESENCE_PENALTY,
+                "max_tokens": MAX_TOKENS,
                 **self._local_extra_kwargs(),
             }
 
             try:
-                response = self.client.chat.completions.create(**validator_kwargs)
+                response = self._chat_with_retry(
+                    validator_kwargs,
+                    expect_tools=False,
+                    label="WALIDATOR",
+                    parse_fn=ValidatorAssessment.model_validate_json,
+                )
             except BadRequestError:
                 # Fallback dla serwerów OpenAI-compatible nieobsługujących json_schema
                 validator_kwargs["response_format"] = {"type": "json_object"}
-                response = self.client.chat.completions.create(**validator_kwargs)
+                response = self._chat_with_retry(
+                    validator_kwargs,
+                    expect_tools=False,
+                    label="WALIDATOR",
+                    parse_fn=ValidatorAssessment.model_validate_json,
+                )
 
             raw_json = (response.choices[0].message.content or "").strip()
             assessment = ValidatorAssessment.model_validate_json(raw_json)
@@ -337,13 +401,15 @@ class AIBrainNode(Node):
                 )
         return count
 
-    def cleanup_history(self, total_tokens: int):
+    def cleanup_history(self, prompt_tokens: int, completion_tokens: int = 0):
         images_count = self._count_history_images(self.history)
+        total_tokens = prompt_tokens + completion_tokens
         self.get_logger().info(
-            f"[Pamięć] Zużyto {total_tokens}/{self.NUM_CTX} tokenów (obrazy w historii: {images_count})"
+            f"[Pamięć] historia(prompt)={prompt_tokens} + gen={completion_tokens} "
+            f"(razem={total_tokens}/{self.NUM_CTX} tokenów, obrazy w historii: {images_count})"
         )
 
-        if total_tokens <= self.TOKEN_THRESHOLD:
+        if prompt_tokens <= self.TOKEN_THRESHOLD:
             return
 
         # 1. Usuwamy paczkę 4 najstarszych obrazów naraz, żeby nie niszczyć KV cache co turę
@@ -369,7 +435,7 @@ class AIBrainNode(Node):
 
         if removed_images > 0:
             self.get_logger().warning(
-                f"[Pamięć] Przekroczono próg {self.TOKEN_THRESHOLD} tokenów ({total_tokens}). "
+                f"[Pamięć] Przekroczono próg {self.TOKEN_THRESHOLD} tokenów historii ({prompt_tokens}). "
                 f"Usunięto {removed_images} najstarszych obrazów z historii."
             )
             return
@@ -383,7 +449,7 @@ class AIBrainNode(Node):
             if end_idx < len(self.history):
                 del self.history[1:end_idx]
                 self.get_logger().warning(
-                    f"[Pamięć] Brak obrazów do usunięcia przy {total_tokens} tokenach. "
+                    f"[Pamięć] Brak obrazów do usunięcia przy {prompt_tokens} tokenach historii. "
                     f"Usunięto najstarszą turę ({end_idx - 1} wpisów) z historii."
                 )
 
@@ -414,8 +480,10 @@ class AIBrainNode(Node):
             chat_kwargs = {
                 "model": self.MODEL_VISION,
                 "messages": self.history,
-                "temperature": 0.35,
-                "max_tokens": 3272,
+                "temperature": TEMPERATURE,
+                "top_p": TOP_P,
+                "presence_penalty": PRESENCE_PENALTY,
+                "max_tokens": MAX_TOKENS,
                 **self._local_extra_kwargs(),
             }
 
@@ -423,39 +491,44 @@ class AIBrainNode(Node):
                 chat_kwargs["tools"] = ROBOT_TOOLS
 
             # 2. Następnie klatka + podstawowy prompt + odpowiedź walidatora trafiają do głównego modelu
-            vision_response = self.client.chat.completions.create(**chat_kwargs)
+            vision_response = self._chat_with_retry(
+                chat_kwargs,
+                expect_tools=self.use_tools,
+                label=self.MODEL_VISION,
+            )
             self._check_local_context_length()
 
             usage = getattr(vision_response, "usage", None)
-            if usage is not None:
-                total_tokens = usage.total_tokens or (
-                    (usage.prompt_tokens or 0) + (usage.completion_tokens or 0)
-                )
-            else:
-                total_tokens = 0
+            prompt_tokens = (getattr(usage, "prompt_tokens", 0) or 0) if usage is not None else 0
+            completion_tokens = (getattr(usage, "completion_tokens", 0) or 0) if usage is not None else 0
 
             message = vision_response.choices[0].message
-            assistant_msg = {"role": "assistant", "content": message.content or ""}
-            if message.tool_calls:
-                assistant_msg["tool_calls"] = [
-                    {
-                        "id": tc.id,
-                        "type": tc.type,
-                        "function": {
-                            "name": tc.function.name,
-                            "arguments": tc.function.arguments,
-                        },
-                    }
-                    for tc in message.tool_calls
-                ]
-            self.history.append(assistant_msg)
-
-            if self.use_tools:
+            if self.use_tools and not getattr(message, "tool_calls", None):
+                # Nie zaśmiecamy historii pustą turą asystenta bez wywołania narzędzia
+                del self.history[history_len_before:]
                 cmd_payload = self._handle_tool_response(message)
             else:
-                cmd_payload = self._handle_discrete_response(message)
+                assistant_msg = {"role": "assistant", "content": message.content or ""}
+                if message.tool_calls:
+                    assistant_msg["tool_calls"] = [
+                        {
+                            "id": tc.id,
+                            "type": tc.type,
+                            "function": {
+                                "name": tc.function.name,
+                                "arguments": tc.function.arguments,
+                            },
+                        }
+                        for tc in message.tool_calls
+                    ]
+                self.history.append(assistant_msg)
 
-            self.cleanup_history(total_tokens)
+                if self.use_tools:
+                    cmd_payload = self._handle_tool_response(message)
+                else:
+                    cmd_payload = self._handle_discrete_response(message)
+
+            self.cleanup_history(prompt_tokens, completion_tokens)
 
             msg = String()
             msg.data = json.dumps(cmd_payload)
@@ -464,6 +537,9 @@ class AIBrainNode(Node):
         except Exception as e:
             del self.history[history_len_before:]
             self.get_logger().error(f"API error: {e}")
+            msg = String()
+            msg.data = json.dumps({"action": "stop"})
+            self.publisher_.publish(msg)
 
         finally:
             self.is_thinking = False

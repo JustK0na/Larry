@@ -25,6 +25,7 @@ endif()
 install(DIRECTORY
   scripts	
   launch
+  models
   urdf
   worlds
   DESTINATION share/${PROJECT_NAME}

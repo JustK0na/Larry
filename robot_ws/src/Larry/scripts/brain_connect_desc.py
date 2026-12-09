@@ -48,6 +48,13 @@ API_KEY_ENV_VAR = "OPENAI_API_KEY"
 # dzięki czemu na lokalnej Ollamie nie ma przeładowywania VRAM między turami)
 MODEL_DRIVER_OVERRIDE = None
 
+# Parametry próbkowania (Qwen3-VL-Thinking natywnie używa temp=1.0; dla modeli bez thinking możesz obniżyć do 0.2-0.3)
+TEMPERATURE = 0.8
+TOP_P = 0.95
+PRESENCE_PENALTY = 1.0
+MAX_TOKENS = 8192
+REQUEST_TIMEOUT = 120.0
+
 
 class AIBrainDescNode(Node):
     def __init__(self):
@@ -72,7 +79,7 @@ class AIBrainDescNode(Node):
                     "przed uruchomieniem w trybie zdalnym (LOCAL=False)."
                 )
 
-        self.client = OpenAI(base_url=self.base_url, api_key=api_key)
+        self.client = OpenAI(base_url=self.base_url, api_key=api_key, timeout=REQUEST_TIMEOUT)
 
         print("\n=== LARRY EJAJ (ARBITER + DESCRIBER + TEXT-ONLY DRIVER) ===")
         endpoint_label = f"LOCAL Ollama ({self.base_url})" if self.is_local else f"REMOTE HTTPS ({self.base_url})"
@@ -125,16 +132,18 @@ class AIBrainDescNode(Node):
                 "You are the text-only navigation planner of a mobile robot driving in an outdoor environment. "
                 "You do NOT receive raw camera images directly. Instead, on every turn you receive:\n"
                 "1. An [ARBITER] verdict ('goal_achieved', 'blocked_must_reverse', or 'not_achieved_yet').\n"
-                "2. A detailed [SCENE DESCRIPTION] from a dedicated visual describer (Target status, Left, Center ahead, "
-                "Right, and Drivable path with approximate distances in meters).\n"
-                "Use the current report together with your text conversation history of previous turns and executed "
-                "actions to track progress, avoid repeating failed moves, and navigate smoothly.\n"
+                "2. A purely objective visual report from a dedicated describer consisting of [GOAL OBSERVATION] "
+                "and [SCENE DESCRIPTION] organized across 5 horizontal directions "
+                "(Left, Left-Center, Center, Right-Center, Right) and 3 distance levels (close, medium, far). "
+                "Directions with nothing notable may be omitted.\n"
+                "You are solely responsible for inferring open space, avoiding obstacles, and deciding where to drive "
+                "using the current report together with your text conversation history of previous turns and executed actions.\n"
                 "ALWAYS respond by calling either `move_robot` or `stop_robot`.\n"
-                "- Call `stop_robot` ONLY when the arbiter confirms 'goal_achieved' AND the scene description confirms "
-                "the robot has reached the target.\n"
-                "- If the arbiter reports 'blocked_must_reverse' (or hazards are directly blocking the front), "
+                "- Call `stop_robot` ONLY when the arbiter confirms 'goal_achieved' AND the description confirms "
+                "the robot has reached the goal.\n"
+                "- If the arbiter reports 'blocked_must_reverse' (or an object is directly blocking the front up close), "
                 "reverse (negative linear_x) and turn away.\n"
-                "- If 'not_achieved_yet', steer toward the target if visible, or explore systematically along drivable roads."
+                "- If 'not_achieved_yet', steer toward the goal if visible, or explore systematically."
             )
         else:
             self.system_prompt = (
@@ -273,9 +282,14 @@ class AIBrainDescNode(Node):
                 "DRIVE, STOP, LEFT, RIGHT."
             )
 
+        self.describer_goal_prompt = (
+            f"Exact robot goal: {self.raw_goal}\nDescribe this camera frame in detail as JSON."
+        )
+
         print("\n" + "=" * 50)
-        print(f"[{translator_label.upper()}] CZYSTY CEL:        '{self.raw_goal}'")
-        print(f"[{translator_label.upper()}] PROMPT STEROWNIKA: '{final_prompt}'")
+        print(f"[{translator_label.upper()}] CZYSTY CEL DLA WALIDATORA: '{self.raw_goal}'")
+        print(f"[{translator_label.upper()}] PROMPT DLA DESCRIBERA:     '{self.describer_goal_prompt.replace(chr(10), ' ')}'")
+        print(f"[{translator_label.upper()}] PROMPT DLA STEROWNIKA:     '{final_prompt}'")
         print("=" * 50 + "\n")
 
         return final_prompt
@@ -298,8 +312,53 @@ class AIBrainDescNode(Node):
             else:
                 self.get_logger().warning("Robot zatrzymany, ale brak ramki wideo!")
 
+    def _chat_with_retry(self, kwargs: dict, expect_tools: bool = False, label: str = "MODEL", parse_fn=None):
+        """Wywołuje chat.completions.create z ponowieniem, gdy model utnie odpowiedź (finish_reason=length) lub zwróci niepoprawny JSON / brak narzędzia."""
+        attempts = [
+            (kwargs.get("temperature", TEMPERATURE), kwargs.get("presence_penalty", PRESENCE_PENALTY)),
+            (1.0, 1.4),
+        ]
+        last_resp = None
+        for idx, (temp, pres_pen) in enumerate(attempts):
+            call_kwargs = dict(kwargs)
+            call_kwargs["temperature"] = temp
+            call_kwargs["presence_penalty"] = pres_pen
+            if idx > 0:
+                self.get_logger().warning(
+                    f"[{label}] Ponawiam próbę (temp={temp}, presence_penalty={pres_pen})..."
+                )
+            resp = self.client.chat.completions.create(**call_kwargs)
+            last_resp = resp
+            choice = resp.choices[0]
+            msg = choice.message
+            raw_content = (msg.content or "").strip()
+            has_tools = bool(getattr(msg, "tool_calls", None))
+            comp_tok = getattr(getattr(resp, "usage", None), "completion_tokens", None)
+
+            if choice.finish_reason == "length":
+                self.get_logger().warning(
+                    f"[{label}] Przerwano na limicie tokenów (finish_reason=length, completion_tokens={comp_tok})."
+                )
+                continue
+
+            if expect_tools:
+                if has_tools:
+                    return resp
+                continue
+
+            if raw_content:
+                if parse_fn is None:
+                    return resp
+                try:
+                    parse_fn(raw_content)
+                    return resp
+                except Exception as pe:
+                    self.get_logger().warning(f"[{label}] Niepoprawny JSON ({pe}) — ponawiam...")
+                    continue
+        return last_resp
+
     def assess_current_frame(self, img_b64: str):
-        """Etap 1: Bezstanowa ocena bieżącej klatki (Arbiter - 3 stany)."""
+        """Etap 1: Bezstanowa ocena bieżącej klatki (Arbiter / Walidator - 3 stany)."""
         try:
             schema = ValidatorAssessment.model_json_schema()
             schema["additionalProperties"] = False
@@ -321,23 +380,37 @@ class AIBrainDescNode(Node):
                         "schema": schema,
                     },
                 },
-                "temperature": 0.1,
-                "max_tokens": 3272,
+                "temperature": TEMPERATURE,
+                "top_p": TOP_P,
+                "presence_penalty": PRESENCE_PENALTY,
+                "max_tokens": MAX_TOKENS,
                 **self._local_extra_kwargs(),
             }
 
             try:
-                response = self.client.chat.completions.create(**validator_kwargs)
+                response = self._chat_with_retry(
+                    validator_kwargs,
+                    expect_tools=False,
+                    label="WALIDATOR",
+                    parse_fn=ValidatorAssessment.model_validate_json,
+                )
             except BadRequestError:
                 validator_kwargs["response_format"] = {"type": "json_object"}
-                response = self.client.chat.completions.create(**validator_kwargs)
+                response = self._chat_with_retry(
+                    validator_kwargs,
+                    expect_tools=False,
+                    label="WALIDATOR",
+                    parse_fn=ValidatorAssessment.model_validate_json,
+                )
 
             raw_json = (response.choices[0].message.content or "").strip()
             assessment = ValidatorAssessment.model_validate_json(raw_json)
-            self.get_logger().info(f"[ARBITER] status={assessment.status} | {assessment.reason}")
+            print("\n" + "-" * 50)
+            print(f"[WALIDATOR] status={assessment.status} | {assessment.reason}")
+            print("-" * 50)
             return assessment
         except Exception as e:
-            self.get_logger().warning(f"[ARBITER] Błąd oceny klatki (pomijam): {e}")
+            self.get_logger().warning(f"[WALIDATOR] Błąd oceny klatki (pomijam): {e}")
             return None
 
     def describe_current_frame(self, img_b64: str):
@@ -348,34 +421,47 @@ class AIBrainDescNode(Node):
                 "messages": [
                     {"role": "system", "content": DESCRIBER_SYSTEM_PROMPT},
                     self._build_image_user_message(
-                        f"Exact robot goal: {self.raw_goal}\nDescribe this camera frame concisely in JSON.",
+                        self.describer_goal_prompt,
                         img_b64,
                     ),
                 ],
                 "response_format": {"type": "json_object"},
-                "temperature": 0.1,
-                "max_tokens": 3272,
+                "temperature": TEMPERATURE,
+                "top_p": TOP_P,
+                "presence_penalty": PRESENCE_PENALTY,
+                "max_tokens": MAX_TOKENS,
                 **self._local_extra_kwargs(),
             }
 
-            response = self.client.chat.completions.create(**describer_kwargs)
+            response = self._chat_with_retry(
+                describer_kwargs,
+                expect_tools=False,
+                label="DESCRIBER",
+                parse_fn=SceneDescription.model_validate_json,
+            )
 
             raw_json = (response.choices[0].message.content or "").strip()
             description = SceneDescription.model_validate_json(raw_json)
             formatted = format_scene_description(description)
-            self.get_logger().info(f"[DESCRIBER]\n{formatted}")
+            print("\n" + "-" * 50)
+            print(f"[DESCRIBER] ({self.MODEL_VISION}):")
+            print(formatted)
+            print("-" * 50)
             return description
         except Exception as e:
             self.get_logger().warning(f"[DESCRIBER] Błąd opisu klatki (pomijam): {e}")
             return None
 
-    def cleanup_history(self, total_tokens: int):
+    def cleanup_history(self, prompt_tokens: int, completion_tokens: int = 0):
         user_turns = sum(1 for msg in self.history if isinstance(msg, dict) and msg.get("role") == "user")
+        total_tokens = prompt_tokens + completion_tokens
         self.get_logger().info(
-            f"[Pamięć (tylko tekst)] Zużyto {total_tokens}/{self.NUM_CTX} tokenów (tury w historii: {user_turns})"
+            f"[Pamięć (tylko tekst)] historia(prompt)={prompt_tokens} + gen={completion_tokens} "
+            f"(razem={total_tokens}/{self.NUM_CTX} tokenów, tury w historii: {user_turns})"
         )
 
-        if total_tokens <= self.TOKEN_THRESHOLD:
+        # Pruning zależy od faktycznej historii (prompt_tokens), bez wliczania ulotnych tokenów myślenia
+        if prompt_tokens <= self.TOKEN_THRESHOLD:
             return
 
         # Historia nie zawiera obrazów — przy przekroczeniu progu usuwamy 4 najstarsze tury naraz
@@ -391,7 +477,7 @@ class AIBrainDescNode(Node):
 
         if removed_turns > 0:
             self.get_logger().warning(
-                f"[Pamięć] Przekroczono próg {self.TOKEN_THRESHOLD} tokenów ({total_tokens}). "
+                f"[Pamięć] Przekroczono próg {self.TOKEN_THRESHOLD} tokenów historii ({prompt_tokens}). "
                 f"Usunięto {removed_turns} najstarszych tur tekstowych z historii."
             )
 
@@ -403,6 +489,7 @@ class AIBrainDescNode(Node):
 
         img_b64 = base64.b64encode(buffer.tobytes()).decode("ascii")
         self.turn_number += 1
+        print(f"\n==================== TURA {self.turn_number} ====================")
 
         # 1. Etap 1: Bezstanowy Arbiter (w trybie narzędziowym)
         sections = [f"Turn: {self.turn_number}", self.strict_vision_prompt]
@@ -416,7 +503,7 @@ class AIBrainDescNode(Node):
         # 2. Etap 2: Bezstanowy Describer na tej samej klatce (bez historii)
         description = self.describe_current_frame(img_b64)
         if description is not None:
-            sections.append(f"[SCENE DESCRIPTION]\n{format_scene_description(description)}")
+            sections.append(format_scene_description(description))
         else:
             sections.append("[SCENE DESCRIPTION]\nUnavailable this turn (describer error).")
 
@@ -434,47 +521,53 @@ class AIBrainDescNode(Node):
             chat_kwargs = {
                 "model": self.MODEL_DRIVER,
                 "messages": self.history,
-                "temperature": 0.35,
-                "max_tokens": 3272,
+                "temperature": TEMPERATURE,
+                "top_p": TOP_P,
+                "presence_penalty": PRESENCE_PENALTY,
+                "max_tokens": MAX_TOKENS,
                 **self._local_extra_kwargs(),
             }
 
             if self.use_tools:
                 chat_kwargs["tools"] = ROBOT_TOOLS
 
-            driver_response = self.client.chat.completions.create(**chat_kwargs)
+            driver_response = self._chat_with_retry(
+                chat_kwargs,
+                expect_tools=self.use_tools,
+                label=self.MODEL_DRIVER,
+            )
             self._check_local_context_length()
 
             usage = getattr(driver_response, "usage", None)
-            if usage is not None:
-                total_tokens = usage.total_tokens or (
-                    (usage.prompt_tokens or 0) + (usage.completion_tokens or 0)
-                )
-            else:
-                total_tokens = 0
+            prompt_tokens = (getattr(usage, "prompt_tokens", 0) or 0) if usage is not None else 0
+            completion_tokens = (getattr(usage, "completion_tokens", 0) or 0) if usage is not None else 0
 
             message = driver_response.choices[0].message
-            assistant_msg = {"role": "assistant", "content": message.content or ""}
-            if message.tool_calls:
-                assistant_msg["tool_calls"] = [
-                    {
-                        "id": tc.id,
-                        "type": tc.type,
-                        "function": {
-                            "name": tc.function.name,
-                            "arguments": tc.function.arguments,
-                        },
-                    }
-                    for tc in message.tool_calls
-                ]
-            self.history.append(assistant_msg)
-
-            if self.use_tools:
+            if self.use_tools and not getattr(message, "tool_calls", None):
+                del self.history[history_len_before:]
                 cmd_payload = self._handle_tool_response(message)
             else:
-                cmd_payload = self._handle_discrete_response(message)
+                assistant_msg = {"role": "assistant", "content": message.content or ""}
+                if message.tool_calls:
+                    assistant_msg["tool_calls"] = [
+                        {
+                            "id": tc.id,
+                            "type": tc.type,
+                            "function": {
+                                "name": tc.function.name,
+                                "arguments": tc.function.arguments,
+                            },
+                        }
+                        for tc in message.tool_calls
+                    ]
+                self.history.append(assistant_msg)
 
-            self.cleanup_history(total_tokens)
+                if self.use_tools:
+                    cmd_payload = self._handle_tool_response(message)
+                else:
+                    cmd_payload = self._handle_discrete_response(message)
+
+            self.cleanup_history(prompt_tokens, completion_tokens)
 
             msg = String()
             msg.data = json.dumps(cmd_payload)
@@ -483,6 +576,9 @@ class AIBrainDescNode(Node):
         except Exception as e:
             del self.history[history_len_before:]
             self.get_logger().error(f"API error: {e}")
+            msg = String()
+            msg.data = json.dumps({"action": "stop"})
+            self.publisher_.publish(msg)
 
         finally:
             self.is_thinking = False

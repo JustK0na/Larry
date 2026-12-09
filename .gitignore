@@ -17,6 +17,7 @@ env/
 *.pt
 *.pth
 models/
+!robot_ws/src/Larry/models/
 
 # --- C++ ---
 CMakeCache.txt

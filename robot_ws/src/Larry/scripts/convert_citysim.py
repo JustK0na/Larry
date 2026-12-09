@@ -2,21 +2,26 @@
 """
 Convert Gazebo Classic osrf/citysim simple_city.world to a Gazebo Harmonic (ogre2) SDF world.
 
+Repairs Gazebo Classic OGRE 1 materials and broken relative texture paths by emitting native
+Gazebo Harmonic PBR (<albedo_map>) models referencing the official OpenRobotics Fuel meshes
+and textures directly.
+
 Default settings extract a laptop-friendly downtown intersection (~45 m radius around (45, 0))
-with ~35-45 textured OpenRobotics Fuel models, dark-asphalt roads with yellow dashed centerlines
-and crosswalks, concrete sidewalks, and disabled dynamic shadows.
+with ~35 textured models, dark-asphalt roads with yellow dashed centerlines and crosswalks,
+concrete sidewalks, and disabled dynamic shadows.
 
 On a stronger PC (e.g. WSL2 gaming PC), run with --full --shadows to export the entire city.
 """
 
 import argparse
 import math
-import urllib.parse
 import xml.etree.ElementTree as ET
 from pathlib import Path
 from xml.dom import minidom
 
-# Verified OpenRobotics Fuel model names (all confirmed HTTP 200 on fuel.gazebosim.org)
+FUEL_BASE = "https://fuel.gazebosim.org/1.0/openrobotics/models"
+
+# Verified OpenRobotics Fuel model names (used for models whose textures already work cleanly)
 FUEL_MODEL_MAP = {
     "ambulance": "Ambulance",
     "apartment": "Apartment",
@@ -39,7 +44,7 @@ FUEL_MODEL_MAP = {
     "grocery_store": "Grocery store",
     "hatchback": "Hatchback",
     "hatchback_blue": "Hatchback blue",
-    "hatchback_red": "Hatchback red copy",
+    "hatchback_red": "Hatchback red",
     "house_1": "House 1",
     "house_2": "House 2",
     "house_3": "House 3",
@@ -66,6 +71,95 @@ FUEL_MODEL_MAP = {
     "tower_crane": "Tower crane",
 }
 
+# Local package models (in robot_ws/src/Larry/models/) with fixed .mtl texture paths
+LOCAL_FIXED_MODELS = {
+    "hatchback_red": "model://hatchback_red",
+    "hatchback_blue": "model://hatchback_blue",
+}
+
+# Models whose upstream Fuel SDF uses Gazebo Classic OGRE 1 <script> tags or broken relative
+# texture paths in .dae. We emit native Gazebo Harmonic PBR <model> definitions pointing
+# to the exact Fuel mesh + diffuse texture URIs so ogre2 renders full colors & textures.
+PBR_REPAIRED_MODELS = {
+    "ambulance": {
+        "mesh": f"{FUEL_BASE}/ambulance/4/files/meshes/ambulance.obj",
+        "scale": "0.0254 0.0254 0.0254",
+        "albedo": f"{FUEL_BASE}/ambulance/4/files/materials/textures/ambulance.png",
+        "roughness": 0.4,
+        "metalness": 0.15,
+    },
+    "house_1": {
+        "mesh": f"{FUEL_BASE}/house 1/3/files/meshes/house_1.dae",
+        "scale": "1.5 1.5 1.5",
+        "albedo": f"{FUEL_BASE}/house 1/3/files/materials/textures/House_1_Diffuse.png",
+        "roughness": 0.85,
+        "metalness": 0.0,
+    },
+    "house_2": {
+        "mesh": f"{FUEL_BASE}/house 2/3/files/meshes/house_2.dae",
+        "scale": "1.5 1.5 1.5",
+        "albedo": f"{FUEL_BASE}/house 2/3/files/materials/textures/House_2_Diffuse.png",
+        "roughness": 0.85,
+        "metalness": 0.0,
+    },
+    "fast_food": {
+        "mesh": f"{FUEL_BASE}/fast food/3/files/meshes/fast_food.dae",
+        "scale": "3 3 2",
+        "link_pose": "0 0 3.15931296 0 0 0",
+        "albedo": f"{FUEL_BASE}/fast food/3/files/materials/textures/FastFood_Diffuse.png",
+        "roughness": 0.8,
+        "metalness": 0.05,
+    },
+    "law_office": {
+        "mesh": f"{FUEL_BASE}/law office/3/files/meshes/law_office.dae",
+        "collision_box": ("6.844013 5.431647 13.924873", "0 0 6.962436 0 0 0"),
+        "albedo": f"{FUEL_BASE}/law office/3/files/materials/textures/law_office_diffuse.jpg",
+        "roughness": 0.8,
+        "metalness": 0.05,
+    },
+    "salon": {
+        "mesh": f"{FUEL_BASE}/salon/3/files/meshes/salon.dae",
+        "visual_pose": "0 -0.90360491 0 0 0 0",
+        "collision_box": ("7.212969 5.378752 11.389387", "0 0 5.694694 0 0 0"),
+        "albedo": f"{FUEL_BASE}/salon/3/files/materials/textures/salon_diffuse.jpg",
+        "roughness": 0.8,
+        "metalness": 0.05,
+    },
+    "thrift_shop": {
+        "mesh": f"{FUEL_BASE}/thrift shop/3/files/meshes/thrift_shop.dae",
+        "visual_pose": "0 -0.912490988 0 0 0 0",
+        "collision_box": ("7.212969 5.378752 11.389387", "0 0 5.694694 0 0 0"),
+        "albedo": f"{FUEL_BASE}/thrift shop/3/files/materials/textures/thrift_shop_diffuse.jpg",
+        "roughness": 0.8,
+        "metalness": 0.05,
+    },
+    "dumpster": {
+        "mesh": f"{FUEL_BASE}/dumpster/3/files/meshes/dumpster.dae",
+        "scale": "1.5 1.5 1.5",
+        "albedo": f"{FUEL_BASE}/dumpster/3/files/materials/textures/Dumpster_Diffuse.png",
+        "roughness": 0.7,
+        "metalness": 0.2,
+    },
+    "stop_sign": {
+        "mesh": f"{FUEL_BASE}/stop sign/3/files/meshes/stop_sign.dae",
+        "albedo": f"{FUEL_BASE}/stop sign/3/files/materials/textures/StopSign_Diffuse.png",
+        "roughness": 0.5,
+        "metalness": 0.2,
+    },
+    "postbox": {
+        "mesh": f"{FUEL_BASE}/postbox/3/files/meshes/postbox.dae",
+        "albedo": f"{FUEL_BASE}/postbox/3/files/materials/textures/postbox_diffuse.jpg",
+        "roughness": 0.6,
+        "metalness": 0.2,
+    },
+    "radio_tower": {
+        "mesh": f"{FUEL_BASE}/radio tower/3/files/meshes/radio_tower.dae",
+        "albedo": f"{FUEL_BASE}/radio tower/3/files/materials/textures/radio_tower_diffuse.jpg",
+        "roughness": 0.7,
+        "metalness": 0.3,
+    },
+}
+
 CLUTTER_MODELS = {"cafe_table", "telephone_pole"}
 TREE_MODELS = {"oak_tree", "pine_tree"}
 SKIP_MODELS = {
@@ -86,6 +180,71 @@ def fuel_uri(model_key: str) -> str | None:
     if not fuel_name:
         return None
     return f"https://fuel.gazebosim.org/1.0/OpenRobotics/models/{fuel_name}"
+
+
+def add_pbr_material(vis: ET.Element, albedo_uri: str, roughness: float = 0.75, metalness: float = 0.05):
+    mat = ET.SubElement(vis, "material")
+    ET.SubElement(mat, "ambient").text = "1.0 1.0 1.0 1"
+    ET.SubElement(mat, "diffuse").text = "1.0 1.0 1.0 1"
+    ET.SubElement(mat, "specular").text = "0.2 0.2 0.2 1"
+    pbr = ET.SubElement(mat, "pbr")
+    metal = ET.SubElement(pbr, "metal")
+    ET.SubElement(metal, "albedo_map").text = albedo_uri
+    ET.SubElement(metal, "roughness").text = str(roughness)
+    ET.SubElement(metal, "metalness").text = str(metalness)
+
+
+def build_pbr_repaired_model(mname: str, pose_fmt: str, spec: dict) -> ET.Element:
+    model = ET.Element("model", {"name": mname})
+    ET.SubElement(model, "static").text = "true"
+    ET.SubElement(model, "pose").text = pose_fmt
+    link = ET.SubElement(model, "link", {"name": "link"})
+    if "link_pose" in spec:
+        ET.SubElement(link, "pose").text = spec["link_pose"]
+
+    # Collision
+    col = ET.SubElement(link, "collision", {"name": "collision"})
+    if "collision_box" in spec:
+        size_str, cpose_str = spec["collision_box"]
+        ET.SubElement(col, "pose").text = cpose_str
+        cgeom = ET.SubElement(col, "geometry")
+        cbox = ET.SubElement(cgeom, "box")
+        ET.SubElement(cbox, "size").text = size_str
+    else:
+        if "collision_pose" in spec:
+            ET.SubElement(col, "pose").text = spec["collision_pose"]
+        cgeom = ET.SubElement(col, "geometry")
+        cmesh = ET.SubElement(cgeom, "mesh")
+        ET.SubElement(cmesh, "uri").text = spec["mesh"]
+        if "scale" in spec:
+            ET.SubElement(cmesh, "scale").text = spec["scale"]
+
+    # Visual(s) with native Gazebo Harmonic PBR albedo maps
+    if "submeshes" in spec:
+        for vis_name, submesh_name, albedo_uri, rough, metal_val in spec["submeshes"]:
+            vis = ET.SubElement(link, "visual", {"name": vis_name})
+            if "visual_pose" in spec:
+                ET.SubElement(vis, "pose").text = spec["visual_pose"]
+            vgeom = ET.SubElement(vis, "geometry")
+            vmesh = ET.SubElement(vgeom, "mesh")
+            ET.SubElement(vmesh, "uri").text = spec["mesh"]
+            sub = ET.SubElement(vmesh, "submesh")
+            ET.SubElement(sub, "name").text = submesh_name
+            if "scale" in spec:
+                ET.SubElement(vmesh, "scale").text = spec["scale"]
+            add_pbr_material(vis, albedo_uri, rough, metal_val)
+    else:
+        vis = ET.SubElement(link, "visual", {"name": "visual"})
+        if "visual_pose" in spec:
+            ET.SubElement(vis, "pose").text = spec["visual_pose"]
+        vgeom = ET.SubElement(vis, "geometry")
+        vmesh = ET.SubElement(vgeom, "mesh")
+        ET.SubElement(vmesh, "uri").text = spec["mesh"]
+        if "scale" in spec:
+            ET.SubElement(vmesh, "scale").text = spec["scale"]
+        add_pbr_material(vis, spec["albedo"], spec.get("roughness", 0.75), spec.get("metalness", 0.05))
+
+    return model
 
 
 def clip_segment_to_box(x1, y1, x2, y2, xmin, xmax, ymin, ymax):
@@ -173,12 +332,10 @@ def build_crosswalk_group(cx: float, cy: float, z: float) -> ET.Element:
     ET.SubElement(model, "pose").text = f"{cx:.3f} {cy:.3f} {z:.4f} 0 0 0"
     link = ET.SubElement(model, "link", {"name": "link"})
 
-    # North & South crosswalks across N-S road (width ~7.4m, x in [-3.1, 3.1])
     for side, y_off in [("north", 5.8), ("south", -5.8)]:
         for i, x_off in enumerate([-2.6, -1.56, -0.52, 0.52, 1.56, 2.6]):
             add_visual_box(link, f"cw_{side}_{i}", f"{x_off:.2f} {y_off:.2f} 0 0 0 0", "0.48 2.4 0.003", "0.92 0.92 0.92 1")
 
-    # East & West crosswalks across E-W road (width ~8.4m, y in [-3.6, 3.6])
     for side, x_off in [("east", 5.4), ("west", -5.4)]:
         for i, y_off in enumerate([-3.0, -1.8, -0.6, 0.6, 1.8, 3.0]):
             add_visual_box(link, f"cw_{side}_{i}", f"{x_off:.2f} {y_off:.2f} 0 0 0 0", "2.4 0.48 0.003", "0.92 0.92 0.92 1")
@@ -203,13 +360,11 @@ def convert(
     sdf = ET.Element("sdf", {"version": "1.10"})
     world = ET.SubElement(sdf, "world", {"name": "simple_city_harmonic"})
 
-    # Physics (2ms step = 500 Hz, smooth & CPU-friendly on laptops)
     physics = ET.SubElement(world, "physics", {"name": "2ms", "type": "ignored"})
     ET.SubElement(physics, "max_step_size").text = "0.002"
     ET.SubElement(physics, "real_time_factor").text = "1.0"
     ET.SubElement(physics, "real_time_update_rate").text = "500"
 
-    # Gazebo Harmonic core plugins
     ET.SubElement(world, "plugin", {"filename": "gz-sim-physics-system", "name": "gz::sim::systems::Physics"})
     ET.SubElement(world, "plugin", {"filename": "gz-sim-user-commands-system", "name": "gz::sim::systems::UserCommands"})
     ET.SubElement(world, "plugin", {"filename": "gz-sim-scene-broadcaster-system", "name": "gz::sim::systems::SceneBroadcaster"})
@@ -278,12 +433,10 @@ def convert(
         if clipped is None:
             continue
         cx1, cy1, cx2, cy2 = clipped
-        # Slightly separate E-W vs N-S road z by 2mm to prevent z-fighting at intersections
         z_road = 5.016 if abs(p1[0] - p2[0]) < 1e-3 else 5.018
         world.append(build_road_model(rname, cx1, cy1, cx2, cy2, z_road, width))
         road_count += 1
 
-    # Add crisp crosswalks at main intersection
     world.append(build_crosswalk_group(center_x, center_y, 5.026))
 
     # Keep sidewalks inside crop box with clean concrete PBR materials
@@ -303,7 +456,6 @@ def convert(
                 continue
 
         new_m = ET.fromstring(ET.tostring(model, encoding="unicode"))
-        # Replace broken OGRE 1 <script> materials with clean light-concrete PBR material
         for vis in new_m.findall(".//visual"):
             old_mat = vis.find("material")
             if old_mat is not None:
@@ -315,10 +467,11 @@ def convert(
         world.append(new_m)
         sidewalk_count += 1
 
-    # Filter and remap <include> models to OpenRobotics Fuel URIs
-    prop_includes = []
-    tree_includes = []
+    # Filter and remap <include> models (with PBR repairs where upstream Fuel scripts are broken)
+    prop_entries = []
+    tree_entries = []
     skipped = set()
+    repaired_count = 0
 
     for inc in src_world.findall("include"):
         raw_uri = (inc.findtext("uri") or "").strip()
@@ -337,36 +490,45 @@ def convert(
             continue
 
         furi = fuel_uri(mkey)
-        if not furi:
+        if not furi and mkey not in PBR_REPAIRED_MODELS:
             skipped.add(mkey)
             continue
 
-        mname = (inc.findtext("name") or f"{mkey}_{len(prop_includes)}").strip()
-        entry = (dist, mname, furi, " ".join(f"{v:.4f}" for v in pose_vals))
+        mname = (inc.findtext("name") or f"{mkey}_{len(prop_entries)}").strip()
+        entry = (dist, mkey, mname, furi, " ".join(f"{v:.4f}" for v in pose_vals))
         if mkey in TREE_MODELS:
-            tree_includes.append(entry)
+            tree_entries.append(entry)
         else:
-            prop_includes.append(entry)
+            prop_entries.append(entry)
 
-    tree_includes.sort(key=lambda x: x[0])
+    tree_entries.sort(key=lambda x: x[0])
     if radius is not None and max_trees is not None:
-        tree_includes = tree_includes[:max_trees]
+        tree_entries = tree_entries[:max_trees]
 
-    for _, mname, furi, pose_fmt in prop_includes + tree_includes:
-        inc_el = ET.SubElement(world, "include")
-        ET.SubElement(inc_el, "uri").text = furi
-        ET.SubElement(inc_el, "name").text = mname
-        ET.SubElement(inc_el, "pose").text = pose_fmt
+    for _, mkey, mname, furi, pose_fmt in prop_entries + tree_entries:
+        if mkey in LOCAL_FIXED_MODELS:
+            inc_el = ET.SubElement(world, "include")
+            ET.SubElement(inc_el, "uri").text = LOCAL_FIXED_MODELS[mkey]
+            ET.SubElement(inc_el, "name").text = mname
+            ET.SubElement(inc_el, "pose").text = pose_fmt
+            repaired_count += 1
+        elif mkey in PBR_REPAIRED_MODELS:
+            world.append(build_pbr_repaired_model(mname, pose_fmt, PBR_REPAIRED_MODELS[mkey]))
+            repaired_count += 1
+        else:
+            inc_el = ET.SubElement(world, "include")
+            ET.SubElement(inc_el, "uri").text = furi
+            ET.SubElement(inc_el, "name").text = mname
+            ET.SubElement(inc_el, "pose").text = pose_fmt
 
     raw_xml = ET.tostring(sdf, encoding="unicode")
     pretty_xml = minidom.parseString(raw_xml).toprettyxml(indent="  ")
-    # Remove extra blank lines produced by minidom
     lines = [line for line in pretty_xml.splitlines() if line.strip()]
     output_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
     print(f"Generated: {output_path}")
     print(f"  Center=({center_x}, {center_y}), Radius={radius}, Shadows={shadows}")
-    print(f"  Roads={road_count}, Sidewalks={sidewalk_count}, Props={len(prop_includes)}, Trees={len(tree_includes)}")
+    print(f"  Roads={road_count}, Sidewalks={sidewalk_count}, Props={len(prop_entries)} (PBR-repaired={repaired_count}), Trees={len(tree_entries)}")
     if skipped:
         print(f"  Skipped unmapped classic models: {sorted(skipped)}")
 
