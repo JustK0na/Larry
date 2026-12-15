@@ -1,0 +1,283 @@
+[1/3] Opening SSH tunnel to university LM Studio...
+[1/3] SSH tunnel OPEN on localhost:1234.
+[2/3] Launching Gazebo city simulation (sim.launch.py)...
+[2/3] Gazebo simulation started (camera topic detected=True).
+[3/3] Starting brain_connect_desc.py (MAX_TURNS=12, goal=abstract shade under tree)...
+
+=== LARRY EJAJ (ARBITER + DESCRIBER + TEXT-ONLY DRIVER) ===
+Serwer: REMOTE OpenAI-API (http://localhost:1234/v1)
+1. Podaj cel robota: Model zdalny (tłumaczenie + arbiter + describer): qwen/qwen3.5-9b
+
+qwen/qwen3.5-9b tłumaczy...
+
+==================================================
+[QWEN/QWEN3.5-9B] CZYSTY CEL DLA WALIDATORA: 'Extreme heat overheats electronics. Find shade under a tree away from the roadway.'
+[QWEN/QWEN3.5-9B] PROMPT DLA DESCRIBERA:     'Exact robot goal: Extreme heat overheats electronics. Find shade under a tree away from the roadway. Describe this camera frame in detail as JSON.'
+[QWEN/QWEN3.5-9B] PROMPT DLA STEROWNIKA:     'Goal: Extreme heat overheats electronics. Find shade under a tree away from the roadway.. Read the arbiter verdict and scene description below, then call `move_robot` or `stop_robot`.'
+==================================================
+
+[INFO] [1797373222.071857590] [ai_brain_desc_node]: Mózg gotowy [vision=qwen/qwen3.5-9b | driver=qwen/qwen3.5-9b | ARBITER + DESCRIBER + TEXT TOOLS | REMOTE OpenAI-API (http://localhost:1234/v1)], limit pamięci: 16384 tokenów. Czekam na sygnał gotowości od sterownika...
+[INFO] [1797373222.114182135] [ai_brain_desc_node]: Robot zatrzymany. Inicjuję analizę nowej klatki (Arbiter -> Describer -> Driver)...
+
+==================== TURA 1 ====================
+
+--------------------------------------------------
+[WALIDATOR] status=not_achieved_yet | The robot is currently positioned directly on the roadway, exposed to the sun (implied by the lighting). The goal is to find shade under a tree and get away from the roadway. While trees are visible in the distance (one near the house on the right, one further down the road), the robot has not yet maneuvered into that position. It is still in the 'extreme heat' zone of the asphalt road.
+--------------------------------------------------
+
+--------------------------------------------------
+[DESCRIBER] (qwen/qwen3.5-9b):
+[GOAL OBSERVATION]
+The robot is driving down a sunny road towards a residential area. To achieve the goal of finding shade, the robot should steer to the right-center lane where a tree provides significant shadow near a parked white vehicle. The current path ahead leads directly into sunlight between the buildings.
+
+[SCENE DESCRIPTION]
+Left: Close-up shows a red fire hydrant on the grass verge. Medium distance reveals a long, single-story building with a brown roof and black windows running parallel to the road. Far distance shows a tree at the end of the building line.
+
+Left-Center: The road surface continues forward. Medium distance features the white stripes of a crosswalk.
+
+Center: Close-up is grey asphalt with a dashed yellow center line. Medium distance shows a red sedan driving away and white crosswalk markings. Far distance shows a dark SUV driving further down the road.
+
+Right-Center: Medium distance features a large tree with green leaves providing shade over a white car parked near the curb. Far distance reveals a residential house with a grey roof.
+
+Right: Close-up is dominated by the blue rear quarter panel and wheel of a vehicle immediately adjacent to the robot. Medium distance shows the side of the house on the right.
+--------------------------------------------------
+
+--------------------------------------------------
+[qwen/qwen3.5-9b] TOOL CALL: move_robot({"reason":"I see a large tree with shade over a white car in the Right-Center direction at medium distance. To reach this shade and get away from the roadway, I need to turn right while moving forward. Using normal cruising speed (3.0 m/s) with a moderate right turn (-0.3 rad/s) will steer me toward the shaded tree area.","linear_x":3,"angular_z":-0.3,"duration":2})
+--------------------------------------------------
+[INFO] [1797373266.994910761] [ai_brain_desc_node]: [QWEN MOVE] I see a large tree with shade over a white car in the Right-Center direction at medium distance. To reach this shade and get away from the roadway, I need to turn right while moving forward. Using normal cruising speed (3.0 m/s) with a moderate right turn (-0.3 rad/s) will steer me toward the shaded tree area. | {'action': 'move', 'linear_x': 3.0, 'angular_z': -0.3, 'duration': 2.0}
+[INFO] [1797373266.997871632] [ai_brain_desc_node]: [Pamięć (tylko tekst)] historia(prompt)=1669 + gen=371 (razem=2040/16384 tokenów, tury w historii: 1)
+[INFO] [1797373270.073065894] [ai_brain_desc_node]: Robot zatrzymany. Inicjuję analizę nowej klatki (Arbiter -> Describer -> Driver)...
+
+==================== TURA 2 ====================
+
+--------------------------------------------------
+[WALIDATOR] status=not_achieved_yet | The camera view shows the robot is currently on the roadway near a crosswalk. While trees and a house are visible in the distance, the robot has not yet reached the location 'under a tree away from the roadway.' It needs to drive forward and maneuver to reach that spot.
+--------------------------------------------------
+
+--------------------------------------------------
+[DESCRIBER] (qwen/qwen3.5-9b):
+[GOAL OBSERVATION]
+A large, leafy tree is situated in the center of the scene, directly in front of a residential house, providing a potential shaded area away from direct sun. An ambulance is parked on the right side of the street, and a dark SUV is visible on the left side of the road.
+
+[SCENE DESCRIPTION]
+Left: A dark-colored SUV is positioned on the asphalt road near white crosswalk markings. Further back in the distance, a smaller tree stands near the sidewalk. Left-Center: A second, medium-sized tree with green foliage is located on the grass verge adjacent to the house. Center: A large tree with dense green leaves dominates the mid-ground, casting a shadow over the front yard of a two-story house with beige siding and a dark roof. The road surface extends forward with white lane markings. Right-Center: An emergency ambulance, red and grey in color, is parked on the street near the curb. Right: The ambulance continues towards the edge of the frame, with the roofline of another building visible behind it.
+--------------------------------------------------
+
+--------------------------------------------------
+[qwen/qwen3.5-9b] TOOL CALL: move_robot({"reason":"The large tree in the center is casting shadow over the house's front yard. The robot is still on the roadway near crosswalk markings. I need to continue moving forward while turning slightly right to get off the roadway and into the shaded area under/near the tree. Using moderate forward speed (2.5 m/s) with a gentle right turn (-0.2 rad/s) will steer toward the shaded yard area.","linear_x":2.5,"angular_z":-0.2,"duration":2})
+--------------------------------------------------
+[INFO] [1797373309.439856610] [ai_brain_desc_node]: [QWEN MOVE] The large tree in the center is casting shadow over the house's front yard. The robot is still on the roadway near crosswalk markings. I need to continue moving forward while turning slightly right to get off the roadway and into the shaded area under/near the tree. Using moderate forward speed (2.5 m/s) with a gentle right turn (-0.2 rad/s) will steer toward the shaded yard area. | {'action': 'move', 'linear_x': 2.5, 'angular_z': -0.2, 'duration': 2.0}
+[INFO] [1797373309.443244956] [ai_brain_desc_node]: [Pamięć (tylko tekst)] historia(prompt)=2194 + gen=667 (razem=2861/16384 tokenów, tury w historii: 2)
+[INFO] [1797373312.797238236] [ai_brain_desc_node]: Robot zatrzymany. Inicjuję analizę nowej klatki (Arbiter -> Describer -> Driver)...
+
+==================== TURA 3 ====================
+
+--------------------------------------------------
+[WALIDATOR] status=not_achieved_yet | The image shows a view from a vehicle on a paved roadway looking towards the horizon. There are no trees visible in the scene, nor is there any shade. The robot is currently on the road, not under a tree away from the roadway. Therefore, the goal of finding shade has not been achieved.
+--------------------------------------------------
+
+--------------------------------------------------
+[DESCRIBER] (qwen/qwen3.5-9b):
+[GOAL OBSERVATION]
+No trees or shade are currently visible in this frame. The robot remains on or adjacent to a paved roadway, far from any vegetation that could provide the required shade for cooling the overheating electronics.
+
+[SCENE DESCRIPTION]
+Left: Close - A dark blue geometric shape occupies the upper corner. Medium - A black side-view mirror housing is suspended against the sky; below it lies a strip of green grass along the road's edge. Far - The horizon line separates the grey road from the cloudy sky.
+Left-Center: Medium - A car tire with a silver rim stands vertically on the asphalt near a white lane marking.
+Center: Far - The view is dominated by a pale, cloudy sky and the grey expanse of the road stretching toward the horizon.
+Right-Center: Medium - A second black side-view mirror housing is visible high up. Below it, another car tire is positioned near the right edge of the frame.
+Right: Close - A dark, blocky structure, likely a vehicle fender or chassis component, intrudes into the bottom right corner.
+--------------------------------------------------
+
+--------------------------------------------------
+[qwen/qwen3.5-9b] TOOL CALL: move_robot({"reason":"No trees or shade are currently visible in this frame - just road surface and sky. The robot appears to be in a vehicle-heavy area with no immediate shade options. I need to continue exploring forward at a cautious speed while looking for any signs of vegetation or trees that could provide shade. Moving forward slowly (2.0 m/s) with minimal turn to maintain awareness of surroundings.","linear_x":2,"angular_z":0,"duration":2})
+--------------------------------------------------
+[INFO] [1797373359.914173700] [ai_brain_desc_node]: [QWEN MOVE] No trees or shade are currently visible in this frame - just road surface and sky. The robot appears to be in a vehicle-heavy area with no immediate shade options. I need to continue exploring forward at a cautious speed while looking for any signs of vegetation or trees that could provide shade. Moving forward slowly (2.0 m/s) with minimal turn to maintain awareness of surroundings. | {'action': 'move', 'linear_x': 2.0, 'angular_z': 0.0, 'duration': 2.0}
+[INFO] [1797373359.919806965] [ai_brain_desc_node]: [Pamięć (tylko tekst)] historia(prompt)=2745 + gen=500 (razem=3245/16384 tokenów, tury w historii: 3)
+[INFO] [1797373363.420267392] [ai_brain_desc_node]: Robot zatrzymany. Inicjuję analizę nowej klatki (Arbiter -> Describer -> Driver)...
+
+==================== TURA 4 ====================
+
+--------------------------------------------------
+[WALIDATOR] status=not_achieved_yet | The robot is currently driving on a paved roadway under bright sunlight. The goal requires finding shade under a tree away from the road. There are no trees visible in the immediate vicinity, and the environment is clearly exposed to the sun. Therefore, the goal has not been reached.
+--------------------------------------------------
+
+--------------------------------------------------
+[DESCRIBER] (qwen/qwen3.5-9b):
+[GOAL OBSERVATION]
+The robot is currently on an exposed paved roadway under bright, overcast skies, confirming the 'extreme heat' condition causing overheating. This scene does not provide shade or trees; instead, it shows a road with another vehicle and floating debris, indicating the robot has not yet reached a safe, shaded location away from the direct sunlight.
+
+[SCENE DESCRIPTION]
+Left: A large black tire is visible in the immediate close foreground on the left side. Further back in the medium distance, a dark, rectangular object floats in the air above the grassy shoulder of the road. Center: The grey asphalt road stretches forward toward a flat horizon where green terrain meets a cloudy sky. In the middle distance on the right side of the lane, a second large tire is visible. Right: A white SUV-like vehicle is positioned on the right side of the road, facing away from the camera. Near the vehicle, a small red circular sign stands upright on the road surface.
+--------------------------------------------------
+
+--------------------------------------------------
+[qwen/qwen3.5-9b] TOOL CALL: move_robot({"reason":"Still on exposed roadway with no shade visible. A white SUV is positioned on the right side of the road - this vehicle might be near a shaded area or building. I should steer toward the right to get closer to that area where shade might be available. Moving forward at moderate speed (2.0 m/s) with a gentle right turn (-0.25 rad/s) to approach the white vehicle and explore for shade nearby.","linear_x":2,"angular_z":-0.25,"duration":2})
+--------------------------------------------------
+[INFO] [1797373417.449868320] [ai_brain_desc_node]: [QWEN MOVE] Still on exposed roadway with no shade visible. A white SUV is positioned on the right side of the road - this vehicle might be near a shaded area or building. I should steer toward the right to get closer to that area where shade might be available. Moving forward at moderate speed (2.0 m/s) with a gentle right turn (-0.25 rad/s) to approach the white vehicle and explore for shade nearby. | {'action': 'move', 'linear_x': 2.0, 'angular_z': -0.25, 'duration': 2.0}
+[INFO] [1797373417.456382673] [ai_brain_desc_node]: [Pamięć (tylko tekst)] historia(prompt)=3253 + gen=318 (razem=3571/16384 tokenów, tury w historii: 4)
+[INFO] [1797373420.756298764] [ai_brain_desc_node]: Robot zatrzymany. Inicjuję analizę nowej klatki (Arbiter -> Describer -> Driver)...
+
+==================== TURA 5 ====================
+
+--------------------------------------------------
+[WALIDATOR] status=not_achieved_yet | The goal is to find shade under a tree away from the roadway. In the current image, there are no trees visible at all, and the robot is positioned directly on the roadway next to a truck. The target object (a tree providing shade) is not present in the scene.
+--------------------------------------------------
+
+--------------------------------------------------
+[DESCRIBER] (qwen/qwen3.5-9b):
+[GOAL OBSERVATION]
+The current view shows an open, paved roadway under a bright sky with no visible trees or shaded areas nearby. The robot appears to be directly on the road surface, which is contrary to the goal of finding shade away from the roadway. The scene is fully exposed to sunlight.
+
+[SCENE DESCRIPTION]
+Left Close: A large black tire with a silver rim is positioned extremely close to the camera lens in the lower left corner. Left Medium: A dark, irregular, floating polygon shape hovers above the green grassy shoulder on the left. Center Close/Medium: The grey asphalt road surface stretches forward, marked by a solid white line on the left edge and dashed yellow lines further ahead. A small red sign on a post is visible in the distance on the left side of the lane. Right Close: Another large black tire is visible in the immediate lower right foreground. Right Medium: A white SUV resembling a Jeep is located on the right side of the road, angled slightly away from the camera. It features blue-tinted side mirrors or attachments. Right Far: Green grassy terrain lines the right shoulder of the road extending to the horizon.
+--------------------------------------------------
+
+--------------------------------------------------
+[qwen/qwen3.5-9b] TOOL CALL: move_robot({"reason":"Still no trees visible in this frame - just road surface and vehicles. The white SUV on the right is positioned near green grassy terrain which extends to the horizon. There might be trees further down the road near this area. I need to continue exploring forward, steering slightly toward the right where the SUV is located, as it might be parked near a shaded area or vegetation. Moving forward at moderate speed (2.5 m/s) with a gentle right turn (-0.2 rad/s) to approach that area.","linear_x":2.5,"angular_z":-0.2,"duration":2})
+--------------------------------------------------
+[INFO] [1797373459.201869690] [ai_brain_desc_node]: [QWEN MOVE] Still no trees visible in this frame - just road surface and vehicles. The white SUV on the right is positioned near green grassy terrain which extends to the horizon. There might be trees further down the road near this area. I need to continue exploring forward, steering slightly toward the right where the SUV is located, as it might be parked near a shaded area or vegetation. Moving forward at moderate speed (2.5 m/s) with a gentle right turn (-0.2 rad/s) to approach that area. | {'action': 'move', 'linear_x': 2.5, 'angular_z': -0.2, 'duration': 2.0}
+[INFO] [1797373459.204866021] [ai_brain_desc_node]: [Pamięć (tylko tekst)] historia(prompt)=3815 + gen=280 (razem=4095/16384 tokenów, tury w historii: 5)
+[INFO] [1797373462.401007682] [ai_brain_desc_node]: Robot zatrzymany. Inicjuję analizę nowej klatki (Arbiter -> Describer -> Driver)...
+
+==================== TURA 6 ====================
+
+--------------------------------------------------
+[WALIDATOR] status=blocked_must_reverse | The image displays a solid, dark blue field with no discernible features like trees, ground, or roads. According to the provided system instructions, a plain color image indicates the robot is too close to an object (like a wall or vehicle), meaning it is stuck and its view is blocked. Therefore, the robot must reverse to clear the obstruction.
+--------------------------------------------------
+
+--------------------------------------------------
+[DESCRIBER] (qwen/qwen3.5-9b):
+[GOAL OBSERVATION]
+Extreme heat overheats electronics. Find shade under a tree away from the roadway.
+
+[SCENE DESCRIPTION]
+The camera view is completely filled by a uniform, deep dark blue surface that extends across the entire frame from left to right. There are no distinct objects, trees, or roadways visible. The surface shows very subtle horizontal bands of slightly varying blue tones, suggesting a texture or lighting gradient on a close-up obstacle directly in front of the robot, such as a wall or ground plane. No environmental features distinguishable at close, medium, or far distances are present other than this continuous blue expanse.
+--------------------------------------------------
+
+--------------------------------------------------
+[qwen/qwen3.5-9b] TOOL CALL: move_robot({"reason":"The robot is blocked by an obstruction - the view is completely filled with dark blue, indicating it's too close to a wall or vehicle. I must reverse to clear the obstruction. Reversing at moderate speed (-2.0 m/s) with a slight left turn (+0.2 rad/s) to navigate away from the obstacle and regain visibility of the surroundings.","linear_x":-2,"angular_z":0.2,"duration":2})
+--------------------------------------------------
+[INFO] [1797373504.553140809] [ai_brain_desc_node]: [QWEN MOVE] The robot is blocked by an obstruction - the view is completely filled with dark blue, indicating it's too close to a wall or vehicle. I must reverse to clear the obstruction. Reversing at moderate speed (-2.0 m/s) with a slight left turn (+0.2 rad/s) to navigate away from the obstacle and regain visibility of the surroundings. | {'action': 'move', 'linear_x': -2.0, 'angular_z': 0.2, 'duration': 2.0}
+[INFO] [1797373504.555380364] [ai_brain_desc_node]: [Pamięć (tylko tekst)] historia(prompt)=4296 + gen=249 (razem=4545/16384 tokenów, tury w historii: 6)
+[INFO] [1797373507.659945746] [ai_brain_desc_node]: Robot zatrzymany. Inicjuję analizę nowej klatki (Arbiter -> Describer -> Driver)...
+
+==================== TURA 7 ====================
+
+--------------------------------------------------
+[WALIDATOR] status=blocked_must_reverse | The image shows a view dominated by the rear of a blue vehicle up close, indicating the robot is in very close proximity to an obstacle (the vehicle). The camera is looking at a foreign object (the car) rather than the environment needed to achieve the goal. According to the instructions, this visual evidence of being 'too close' implies the robot is stuck and must reverse. Additionally, the goal is to 'Find shade under a tree away from the roadway'. The current view shows the robot on a roadway with no trees visible in the immediate vicinity, confirming the goal is not met. The physical obstruction (the car) takes precedence, classifying the situation as blocked.
+--------------------------------------------------
+
+--------------------------------------------------
+[DESCRIBER] (qwen/qwen3.5-9b):
+[GOAL OBSERVATION]
+The robot is currently traveling on a highway behind a blue vehicle. No trees or shade are visible in the immediate vicinity; the environment appears to be an exposed, open roadway under a cloudy sky.
+
+[SCENE DESCRIPTION]
+Center, close: The rear of a blue sedan is directly ahead, filling the central view with its red taillights and greyish rear window. Center, medium/far: The grey asphalt road surface extends towards a horizon line. Left: To the left of the blue car is a strip of grey pavement with white lane markings, bordered by green grass. Right-Center, close/medium: The front corner of a larger, boxy grey vehicle (possibly an SUV) is partially visible just to the right of the blue car. Right: The road surface and sky extend to the right edge of the frame. Far: A horizon line separates the ground from a light blue sky with scattered white clouds.
+--------------------------------------------------
+
+--------------------------------------------------
+[qwen/qwen3.5-9b] TOOL CALL: move_robot({"reason":"The robot is directly behind a blue sedan on the roadway - completely blocked by this vehicle. I must reverse immediately to clear this obstruction. Reversing at moderate speed (-2.0 m/s) with a slight left turn (+0.2 rad/s) will back away from the blue car and potentially move toward the grassy shoulder on the left where shade might be available near trees.","linear_x":-2,"angular_z":0.2,"duration":2})
+--------------------------------------------------
+[INFO] [1797373644.289432378] [ai_brain_desc_node]: [QWEN MOVE] The robot is directly behind a blue sedan on the roadway - completely blocked by this vehicle. I must reverse immediately to clear this obstruction. Reversing at moderate speed (-2.0 m/s) with a slight left turn (+0.2 rad/s) will back away from the blue car and potentially move toward the grassy shoulder on the left where shade might be available near trees. | {'action': 'move', 'linear_x': -2.0, 'angular_z': 0.2, 'duration': 2.0}
+[INFO] [1797373644.291981371] [ai_brain_desc_node]: [Pamięć (tylko tekst)] historia(prompt)=4875 + gen=369 (razem=5244/16384 tokenów, tury w historii: 7)
+[INFO] [1797373647.418917888] [ai_brain_desc_node]: Robot zatrzymany. Inicjuję analizę nowej klatki (Arbiter -> Describer -> Driver)...
+
+==================== TURA 8 ====================
+
+--------------------------------------------------
+[WALIDATOR] status=not_achieved_yet | The current image shows an open roadway with cars, bright sunlight, and no trees or shade visible. The robot is still on the road and has not found a location under a tree to escape the heat.
+--------------------------------------------------
+
+--------------------------------------------------
+[DESCRIBER] (qwen/qwen3.5-9b):
+[GOAL OBSERVATION]
+The robot's goal to find shade under a tree is not being met; there are no trees or shade structures visible in this frame. The environment appears to be an open, sunlit roadway with bright sky overhead.
+
+[SCENE DESCRIPTION]
+Left: A grey sedan is parked or stopped on the grassy verge to the left of the road. Left-Center: A flat, green grassy field extends into the distance towards the horizon. Center: The immediate foreground consists of a grey asphalt road surface marked with white zebra-crossing stripes. The road stretches toward a flat horizon line beneath a bright sky with scattered clouds. Right-Center: The rear section of a blue car is visible on the right, showing its taillight and rear wheel. Right: The blue vehicle's body extends towards the right edge of the frame.
+--------------------------------------------------
+
+--------------------------------------------------
+[qwen/qwen3.5-9b] TOOL CALL: move_robot({"reason":"Still no trees visible in this frame - just open grassy field and roadway with vehicles. The green grass extends into the distance, suggesting vegetation is present further down the road. I need to continue exploring forward to find where trees might be located. Moving forward at moderate speed (2.5 m/s) with a slight right turn (-0.2 rad/s) to explore the right side of the road where there might be more vegetation or tree coverage near residential areas.","linear_x":2.5,"angular_z":-0.2,"duration":2})
+--------------------------------------------------
+[INFO] [1797373681.475427159] [ai_brain_desc_node]: [QWEN MOVE] Still no trees visible in this frame - just open grassy field and roadway with vehicles. The green grass extends into the distance, suggesting vegetation is present further down the road. I need to continue exploring forward to find where trees might be located. Moving forward at moderate speed (2.5 m/s) with a slight right turn (-0.2 rad/s) to explore the right side of the road where there might be more vegetation or tree coverage near residential areas. | {'action': 'move', 'linear_x': 2.5, 'angular_z': -0.2, 'duration': 2.0}
+[INFO] [1797373681.479066281] [ai_brain_desc_node]: [Pamięć (tylko tekst)] historia(prompt)=5347 + gen=387 (razem=5734/16384 tokenów, tury w historii: 8)
+[INFO] [1797373684.555343774] [ai_brain_desc_node]: Robot zatrzymany. Inicjuję analizę nowej klatki (Arbiter -> Describer -> Driver)...
+
+==================== TURA 9 ====================
+
+--------------------------------------------------
+[WALIDATOR] status=not_achieved_yet | The current image shows an open road with a blue car on the right side. There are absolutely no trees visible in the scene, nor is there any shade. The goal explicitly requires finding shade under a tree away from the roadway. Since the target (a tree) is not present, the robot has not yet reached the required location.
+--------------------------------------------------
+
+--------------------------------------------------
+[DESCRIBER] (qwen/qwen3.5-9b):
+[GOAL OBSERVATION]
+The camera is currently positioned on an open roadway with no immediate cover. The goal is to find shade under a tree, but this view shows only exposed asphalt and grass, indicating the robot must continue searching for vegetation away from the road.
+
+[SCENE DESCRIPTION]
+Left: A flat, expansive area of solid green ground, likely a field or lawn, stretches across the horizon without any visible trees or obstacles. Left-Center: The green terrain continues horizontally, meeting a straight horizon line that separates the ground from the sky. Center: A grey asphalt road surface dominates the lower view, extending towards the horizon with no immediate vehicles or structures in the direct path. Right-Center: The edge of the road is visible with a white painted line and a dark shadow cast onto the pavement. Right: The rear section of a blue car is partially visible on the far right edge of the frame, showing a red taillight and a grey rear window area; the vehicle appears to be parked or stopped just beside the robot's path.
+--------------------------------------------------
+
+--------------------------------------------------
+[qwen/qwen3.5-9b] TOOL CALL: move_robot({"reason":"Still no trees visible - just open grassy field and roadway. The green terrain extends to the horizon but no trees are in sight. I need to change direction and explore more thoroughly. Turning left this time while moving forward (+0.25 rad/s) will scan the left side of the environment where there might be trees near the grassy verge or residential areas. Moving at moderate speed (2.0 m/s).","linear_x":2,"angular_z":0.25,"duration":2})
+--------------------------------------------------
+[INFO] [1797373719.927882736] [ai_brain_desc_node]: [QWEN MOVE] Still no trees visible - just open grassy field and roadway. The green terrain extends to the horizon but no trees are in sight. I need to change direction and explore more thoroughly. Turning left this time while moving forward (+0.25 rad/s) will scan the left side of the environment where there might be trees near the grassy verge or residential areas. Moving at moderate speed (2.0 m/s). | {'action': 'move', 'linear_x': 2.0, 'angular_z': 0.25, 'duration': 2.0}
+[INFO] [1797373719.932360537] [ai_brain_desc_node]: [Pamięć (tylko tekst)] historia(prompt)=5901 + gen=349 (razem=6250/16384 tokenów, tury w historii: 9)
+[INFO] [1797373722.960774267] [ai_brain_desc_node]: Robot zatrzymany. Inicjuję analizę nowej klatki (Arbiter -> Describer -> Driver)...
+
+==================== TURA 10 ====================
+
+--------------------------------------------------
+[WALIDATOR] status=not_achieved_yet | The goal is to find shade under a tree. The current image shows an open, flat green field with no trees visible anywhere in the frame. The robot is currently exposed and has not located the necessary shelter.
+--------------------------------------------------
+
+--------------------------------------------------
+[DESCRIBER] (qwen/qwen3.5-9b):
+[GOAL OBSERVATION]
+The robot is currently positioned in an open, sunny outdoor area with green ground and a clear sky. The immediate goal is to find shade under a tree while moving away from the roadway. Currently, there are no trees visible in this frame to provide shade, and a roadway is visible stretching into the distance, so the robot must navigate further off this path.
+
+[SCENE DESCRIPTION]
+Left: Close range features the rear left corner of a dark grey car parked or stopped on the edge of the frame. The rest of the left side shows green ground extending to the horizon and blue sky with scattered clouds above. Left-Center: Dominated by a flat, expansive green surface (likely grass or pavement) stretching towards the horizon line. The sky is bright blue with wispy white clouds. Center: The horizon line clearly separates the green ground from the sky. In the far distance, a faint, thin grey strip runs horizontally, likely representing a road or paved path. Right-Center: Close range shows a white surface entering from the bottom right corner, possibly a curb or sidewalk edge. The medium to far distance continues the green ground and the distant horizon line with the road. Right: The view is dominated by the blue sky with scattered clouds above and the green ground below, extending to the right edge of the frame.
+--------------------------------------------------
+
+--------------------------------------------------
+[qwen/qwen3.5-9b] TOOL CALL: move_robot({"reason":"Still no trees visible - just open green field and distant road. However, there's a white surface (curb/sidewalk) on the right-center at close range, suggesting proximity to infrastructure that might have trees nearby. I should turn right while moving forward to explore this area where shade is more likely to be found near buildings or residential structures. Moving at moderate speed (2.0 m/s) with a right turn (-0.3 rad/s).","linear_x":2,"angular_z":-0.3,"duration":2})
+--------------------------------------------------
+[INFO] [1797373761.029510273] [ai_brain_desc_node]: [QWEN MOVE] Still no trees visible - just open green field and distant road. However, there's a white surface (curb/sidewalk) on the right-center at close range, suggesting proximity to infrastructure that might have trees nearby. I should turn right while moving forward to explore this area where shade is more likely to be found near buildings or residential structures. Moving at moderate speed (2.0 m/s) with a right turn (-0.3 rad/s). | {'action': 'move', 'linear_x': 2.0, 'angular_z': -0.3, 'duration': 2.0}
+[INFO] [1797373761.031741045] [ai_brain_desc_node]: [Pamięć (tylko tekst)] historia(prompt)=6480 + gen=367 (razem=6847/16384 tokenów, tury w historii: 10)
+[INFO] [1797373763.898280100] [ai_brain_desc_node]: Robot zatrzymany. Inicjuję analizę nowej klatki (Arbiter -> Describer -> Driver)...
+
+==================== TURA 11 ====================
+
+--------------------------------------------------
+[WALIDATOR] status=not_achieved_yet | The image shows an open, sunny field with no trees or shade visible in the immediate vicinity or even in the distance. The goal requires finding shade under a tree, which has not been located.
+--------------------------------------------------
+
+--------------------------------------------------
+[DESCRIBER] (qwen/qwen3.5-9b):
+[GOAL OBSERVATION]
+The camera view shows an open, sunlit field with no trees or shade visible in the immediate vicinity. The roadway is clearly visible just ahead on the right, meaning the robot is currently too close to the road and not yet in a shaded area.
+
+[SCENE DESCRIPTION]
+Left: A vast expanse of flat green ground dominates the lower left quadrant, extending from the immediate foreground (close) to the horizon (far). Above, a pale blue sky with scattered white clouds fills the upper left portion (far). Left-Center: The green ground continues seamlessly across the middle left. The horizon line is visible as a thin strip separating the ground and sky (medium distance). Center: The lower two-thirds are filled with the uniform green ground surface (close to medium). The horizon runs straight across the center (medium). The upper third is sky with diffuse cloud cover (far). Right-Center: A grey asphalt road enters the frame from the right edge and stretches towards the center, situated in the middle distance (medium). The surrounding green field continues up to the road's edge. Right: The grey road surface is prominent in the lower right quadrant (medium). A small section of green ground is visible near the road's far edge. The upper right is filled with the bright sky (far).
+--------------------------------------------------
+
+--------------------------------------------------
+[qwen/qwen3.5-9b] TOOL CALL: move_robot({"reason":"The roadway is visible on the right side at medium distance, and I'm currently in an open green field with no trees. I need to move further off-road and explore areas that might have vegetation or trees. Turning more sharply to the right while moving forward (-0.4 rad/s) will steer away from the open field toward potential roadside structures or vegetation where shade is more likely to be found.","linear_x":2,"angular_z":-0.4,"duration":2})
+--------------------------------------------------
+[INFO] [1797373795.463171940] [ai_brain_desc_node]: [QWEN MOVE] The roadway is visible on the right side at medium distance, and I'm currently in an open green field with no trees. I need to move further off-road and explore areas that might have vegetation or trees. Turning more sharply to the right while moving forward (-0.4 rad/s) will steer away from the open field toward potential roadside structures or vegetation where shade is more likely to be found. | {'action': 'move', 'linear_x': 2.0, 'angular_z': -0.4, 'duration': 2.0}
+[INFO] [1797373795.466319890] [ai_brain_desc_node]: [Pamięć (tylko tekst)] historia(prompt)=7059 + gen=254 (razem=7313/16384 tokenów, tury w historii: 11)
+[INFO] [1797373798.365549640] [ai_brain_desc_node]: Robot zatrzymany. Inicjuję analizę nowej klatki (Arbiter -> Describer -> Driver)...
+
+==================== TURA 12 ====================
+
+--------------------------------------------------
+[WALIDATOR] status=not_achieved_yet | The goal is to find shade under a tree away from the roadway. In the current image, there are no trees visible, only a road and grass. The robot has not yet reached its destination.
+--------------------------------------------------
+
+
+[TEST_DONE] reason=WALL_TIMEOUT_660s elapsed=673.3s

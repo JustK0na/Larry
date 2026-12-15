@@ -30,7 +30,7 @@ from robot_tools import (
 # Zmień LOCAL = False, ustaw REMOTE_BASE_URL / REMOTE_MODEL oraz zmienną
 # środowiskową OPENAI_API_KEY, aby przełączyć się na zdalny serwer HTTPS.
 # ==============================================================================
-LOCAL = True
+LOCAL = False
 
 # Lokalny serwer Ollama (endpoint kompatybilny z OpenAI API pod /v1)
 LOCAL_SERVER_ORIGIN = "http://192.168.100.18:11434"
@@ -39,9 +39,9 @@ LOCAL_MODEL_BRAIN = "SpeakLeash/bielik-11b-v3.0-instruct:Q4_K_M"
 LOCAL_MODEL_LFM = "lfm3-vl:2b"
 LOCAL_MODEL_QWEN = "qwen3-vl:8b"
 
-# Zdalny serwer HTTPS kompatybilny z OpenAI API (np. serwer uczelni / OpenAI)
-REMOTE_BASE_URL = "https://api.openai.com/v1"
-REMOTE_MODEL = "gpt-4o"
+# Zdalny serwer kompatybilny z OpenAI API (np. uczelniany LM Studio przez tunel SSH lub OpenAI HTTPS)
+REMOTE_BASE_URL = "http://localhost:1234/v1"
+REMOTE_MODEL = "qwen/qwen3.5-9b"
 API_KEY_ENV_VAR = "OPENAI_API_KEY"
 
 # Opcjonalny osobny model tekstowy do sterowania (None = używa tego samego co MODEL_VISION,
@@ -82,7 +82,7 @@ class AIBrainDescNode(Node):
         self.client = OpenAI(base_url=self.base_url, api_key=api_key, timeout=REQUEST_TIMEOUT)
 
         print("\n=== LARRY EJAJ (ARBITER + DESCRIBER + TEXT-ONLY DRIVER) ===")
-        endpoint_label = f"LOCAL Ollama ({self.base_url})" if self.is_local else f"REMOTE HTTPS ({self.base_url})"
+        endpoint_label = f"LOCAL Ollama ({self.base_url})" if self.is_local else f"REMOTE OpenAI-API ({self.base_url})"
         print(f"Serwer: {endpoint_label}")
         user_goal = input("1. Podaj cel robota: ")
 
@@ -143,7 +143,10 @@ class AIBrainDescNode(Node):
                 "the robot has reached the goal.\n"
                 "- If the arbiter reports 'blocked_must_reverse' (or an object is directly blocking the front up close), "
                 "reverse (negative linear_x) and turn away.\n"
-                "- If 'not_achieved_yet', steer toward the goal if visible, or explore systematically."
+                "- If 'not_achieved_yet', steer toward the goal if visible, or explore systematically.\n"
+                "CRITICAL SIGN CONVENTION for `angular_z` (double-check the sign before every call):\n"
+                "- POSITIVE `angular_z` (> 0, e.g. +0.3) = TURN LEFT (counter-clockwise). If the target is in Left or Left-Center, use POSITIVE `angular_z`.\n"
+                "- NEGATIVE `angular_z` (< 0, e.g. -0.3) = TURN RIGHT (clockwise). If the target is in Right or Right-Center, use NEGATIVE `angular_z`."
             )
         else:
             self.system_prompt = (
@@ -244,6 +247,19 @@ class AIBrainDescNode(Node):
         translator_label = "Bielik" if self.is_local else self.MODEL_TRANSLATOR
         print(f"\n{translator_label} tłumaczy...")
 
+        goal_schema = {
+            "type": "json_schema",
+            "json_schema": {
+                "name": "goal_translation",
+                "strict": True,
+                "schema": {
+                    "type": "object",
+                    "properties": {"vision_prompt": {"type": "string"}},
+                    "required": ["vision_prompt"],
+                    "additionalProperties": False,
+                },
+            },
+        }
         brain_kwargs = {
             "model": self.MODEL_TRANSLATOR,
             "messages": [
@@ -257,12 +273,21 @@ class AIBrainDescNode(Node):
                 },
                 {"role": "user", "content": polish_goal},
             ],
-            "response_format": {"type": "json_object"},
+            "response_format": {"type": "json_object"} if self.is_local else goal_schema,
+            "max_tokens": MAX_TOKENS,
         }
         if not self.is_local:
-            brain_kwargs["temperature"] = 0.0
+            brain_kwargs["temperature"] = TEMPERATURE
+            brain_kwargs["top_p"] = TOP_P
 
-        brain_response = self.client.chat.completions.create(**brain_kwargs)
+        try:
+            brain_response = self.client.chat.completions.create(**brain_kwargs)
+        except BadRequestError:
+            brain_kwargs["response_format"] = (
+                goal_schema if brain_kwargs["response_format"].get("type") == "json_object"
+                else {"type": "json_object"}
+            )
+            brain_response = self.client.chat.completions.create(**brain_kwargs)
         raw_content = (brain_response.choices[0].message.content or "").strip()
 
         if self.is_local:
@@ -416,6 +441,20 @@ class AIBrainDescNode(Node):
     def describe_current_frame(self, img_b64: str):
         """Etap 2: Bezstanowy opis szczegółowy bieżącej klatki (Describer - analogiczny do Arbitra)."""
         try:
+            schema = SceneDescription.model_json_schema()
+            schema["additionalProperties"] = False
+            schema_rf = {
+                "type": "json_schema",
+                "json_schema": {
+                    "name": "scene_description",
+                    "strict": True,
+                    "schema": schema,
+                },
+            }
+            # Lokalna Ollama lepiej radzi sobie z otwartym json_object, a LM Studio wymaga json_schema
+            primary_rf = {"type": "json_object"} if self.is_local else schema_rf
+            fallback_rf = schema_rf if self.is_local else {"type": "json_object"}
+
             describer_kwargs = {
                 "model": self.MODEL_VISION,
                 "messages": [
@@ -425,7 +464,7 @@ class AIBrainDescNode(Node):
                         img_b64,
                     ),
                 ],
-                "response_format": {"type": "json_object"},
+                "response_format": primary_rf,
                 "temperature": TEMPERATURE,
                 "top_p": TOP_P,
                 "presence_penalty": PRESENCE_PENALTY,
@@ -433,12 +472,21 @@ class AIBrainDescNode(Node):
                 **self._local_extra_kwargs(),
             }
 
-            response = self._chat_with_retry(
-                describer_kwargs,
-                expect_tools=False,
-                label="DESCRIBER",
-                parse_fn=SceneDescription.model_validate_json,
-            )
+            try:
+                response = self._chat_with_retry(
+                    describer_kwargs,
+                    expect_tools=False,
+                    label="DESCRIBER",
+                    parse_fn=SceneDescription.model_validate_json,
+                )
+            except BadRequestError:
+                describer_kwargs["response_format"] = fallback_rf
+                response = self._chat_with_retry(
+                    describer_kwargs,
+                    expect_tools=False,
+                    label="DESCRIBER",
+                    parse_fn=SceneDescription.model_validate_json,
+                )
 
             raw_json = (response.choices[0].message.content or "").strip()
             description = SceneDescription.model_validate_json(raw_json)

@@ -1,0 +1,82 @@
+====================================================================
+LARRY - INSTRUKCJA PODŁĄCZENIA DO ZDALNEGO SERWERA LLM (LM STUDIO)
+====================================================================
+
+UWAGA BEZPIECZEŃSTWA:
+  Nie wpisuj ani nie commituj prawdziwego hasła SSH ani klucza API
+  do repozytorium Git! Klucz API przekazuj wyłącznie przez zmienną
+  środowiskową OPENAI_API_KEY.
+
+--------------------------------------------------------------------
+1. OTWÓRZ TUNEL SSH (Terminal 1 - zostaw uruchomiony w tle)
+--------------------------------------------------------------------
+Poza siecią politechniczną / bez VPN (przez jump host fir.kcir.pwr.edu.pl):
+
+  ssh tunneluser@remote-lab.domski.pl -p 1023 -J <LOGIN>@fir.kcir.pwr.edu.pl -L 1234:localhost:1234 -N
+
+  (np. dla loginu mstruzyk: -J mstruzyk@fir.kcir.pwr.edu.pl)
+
+W sieci politechnicznej lub przy aktywnym katedralnym VPN (bez jump hosta):
+
+  ssh tunneluser@remote-lab.domski.pl -p 1023 -L 1234:localhost:1234 -N
+
+Gdy SSH poprosi o hasło do serwera docelowego (remote-lab.domski.pl),
+wpisz hasło otrzymane w mailu. Po zalogowaniu terminal nic nie wypisze
+(flaga -N) — oznacza to, że tunel działa i przekierowuje port 1234.
+
+--------------------------------------------------------------------
+2. USTAW KLUCZ API (Terminal 2 - w środowisku ubuntu-matlab)
+--------------------------------------------------------------------
+Jednorazowo w bieżącej sesji terminala:
+
+  export OPENAI_API_KEY="<KLUCZ_API_Z_MAILA>"
+
+Aby nie wpisywać klucza za każdym razem, możesz dodać tę linię na końcu
+pliku ~/.bashrc (poza repozytorium Git), a następnie uruchomić:
+
+  source ~/.bashrc
+
+--------------------------------------------------------------------
+3. KONFIGURACJA W SKRYPCIE LARRY'EGO
+--------------------------------------------------------------------
+W pliku:
+  - robot_ws/src/Larry/scripts/brain_connect_desc.py  (Arbiter + Describer + Driver)
+  lub
+  - robot_ws/src/Larry/scripts/brain_connect.py       (wersja bazowa)
+
+ustaw na górze pliku:
+
+  LOCAL = False
+  REMOTE_BASE_URL = "http://localhost:1234/v1"
+  REMOTE_MODEL = "qwen/qwen3.5-9b"
+
+(Aby wrócić do lokalnej Ollamy na własnym PC, wystarczy zmienić z powrotem
+na LOCAL = True.)
+
+--------------------------------------------------------------------
+4. URUCHOMIENIE SYMULACJI I SKRYPTU
+--------------------------------------------------------------------
+Wejdź do kontenera i uruchom symulację Gazebo (Terminal 2):
+
+  distrobox enter ubuntu-matlab
+  cd ~/studia/projektSpecjalnosciowyMagisterka/robot_ws
+  source /opt/ros/jazzy/setup.bash
+  source install/setup.bash
+  ros2 launch Larry sim.launch.py
+
+W kolejnym terminalu (Terminal 3) uruchom mózg robota:
+
+  distrobox enter ubuntu-matlab
+  cd ~/studia/projektSpecjalnosciowyMagisterka/robot_ws
+  source /opt/ros/jazzy/setup.bash
+  source install/setup.bash
+  source .venv_unified/bin/activate
+  export OPENAI_API_KEY="<KLUCZ_API_Z_MAILA>"   # jeśli nie ma w ~/.bashrc
+  python3 src/Larry/scripts/brain_connect_desc.py
+
+--------------------------------------------------------------------
+5. SZYBKI TEST POŁĄCZENIA (BEZ GAZEBO)
+--------------------------------------------------------------------
+Przy aktywnym tunelu SSH możesz sprawdzić listę modeli:
+
+  curl -H "Authorization: Bearer $OPENAI_API_KEY" http://localhost:1234/v1/models

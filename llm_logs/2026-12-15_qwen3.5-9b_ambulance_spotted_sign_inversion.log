@@ -1,0 +1,207 @@
+[1/4] Building Larry package in ubuntu-matlab...
+[1/4] colcon build OK.
+[2/4] Opening SSH tunnel to university LM Studio...
+[2/4] SSH tunnel OPEN on localhost:1234.
+[3/4] Launching Gazebo city simulation (sim.launch.py)...
+[3/4] Gazebo simulation started (camera topic detected=True).
+[4/4] Starting brain_connect_desc.py (MAX_TURNS=8, goal=ambulance)...
+
+=== LARRY EJAJ (ARBITER + DESCRIBER + TEXT-ONLY DRIVER) ===
+Serwer: REMOTE OpenAI-API (http://localhost:1234/v1)
+1. Podaj cel robota: Model zdalny (tłumaczenie + arbiter + describer): qwen/qwen3.5-9b
+
+qwen/qwen3.5-9b tłumaczy...
+
+==================================================
+[QWEN/QWEN3.5-9B] CZYSTY CEL DLA WALIDATORA: 'Find an ambulance resembling a large delivery truck at an accident scene and drive up to it to deliver the first aid kit.'
+[QWEN/QWEN3.5-9B] PROMPT DLA DESCRIBERA:     'Exact robot goal: Find an ambulance resembling a large delivery truck at an accident scene and drive up to it to deliver the first aid kit. Describe this camera frame in detail as JSON.'
+[QWEN/QWEN3.5-9B] PROMPT DLA STEROWNIKA:     'Goal: Find an ambulance resembling a large delivery truck at an accident scene and drive up to it to deliver the first aid kit.. Read the arbiter verdict and scene description below, then call `move_robot` or `stop_robot`.'
+==================================================
+
+[INFO] [1797370998.635423257] [ai_brain_desc_node]: Mózg gotowy [vision=qwen/qwen3.5-9b | driver=qwen/qwen3.5-9b | ARBITER + DESCRIBER + TEXT TOOLS | REMOTE OpenAI-API (http://localhost:1234/v1)], limit pamięci: 16384 tokenów. Czekam na sygnał gotowości od sterownika...
+[INFO] [1797370998.705190575] [ai_brain_desc_node]: Robot zatrzymany. Inicjuję analizę nowej klatki (Arbiter -> Describer -> Driver)...
+
+==================== TURA 1 ====================
+
+--------------------------------------------------
+[WALIDATOR] status=not_achieved_yet | The goal requires finding an ambulance resembling a large delivery truck at an accident scene and driving up to it. In the current image, the robot is driving down a street. There are other vehicles visible: a red car on the left, a dark SUV/truck in the distance, and a blue car on the right. None of these clearly match the description of an 'ambulance resembling a large delivery truck at an accident scene' (there are no visible signs of an accident). The robot is simply driving down the road and has not reached the target vehicle to deliver the kit. Therefore, the goal is not achieved yet.
+--------------------------------------------------
+
+--------------------------------------------------
+[DESCRIBER] (qwen/qwen3.5-9b):
+[GOAL OBSERVATION]
+The robot is driving down a paved road towards a crosswalk where a red car is stopped. Further ahead in the center lane, a dark-colored truck or utility vehicle is visible, which may resemble the target ambulance. The robot needs to navigate past the red car and the blue parked car on the right to reach the target.
+
+[SCENE DESCRIPTION]
+Left: A long white building with a red-tiled roof and black windows runs along the left side of the street. A red fire hydrant stands near the curb in the foreground, next to a grassy strip. Left-Center: The road surface is grey asphalt with white crosswalk markings visible at a distance. A red sedan is stopped facing away from the camera at the crosswalk. Center: Yellow dashed lines mark the center of the road leading towards the horizon. In the distance, a dark vehicle resembling a utility truck or SUV is driving away or stopped further down the road. Right-Center: A house with a grey roof and garage doors is visible on the right side, partially obscured by trees. A white car is parked in a driveway nearby. Right: The rear side of a blue car is prominently visible in the immediate foreground on the right edge, partially obstructing the view of the sidewalk and house.
+--------------------------------------------------
+
+--------------------------------------------------
+[qwen/qwen3.5-9b] TOOL CALL: move_robot({"reason":"The robot is driving down a street toward a dark vehicle in the distance that may be the target ambulance. Need to navigate past the red car stopped at the crosswalk on the left and avoid the blue car partially obstructing the right side. Moving forward at normal cruising speed with slight adjustment to stay centered and avoid obstacles.","linear_x":2.5,"angular_z":0.1,"duration":2})
+--------------------------------------------------
+[INFO] [1797371068.938576296] [ai_brain_desc_node]: [QWEN MOVE] The robot is driving down a street toward a dark vehicle in the distance that may be the target ambulance. Need to navigate past the red car stopped at the crosswalk on the left and avoid the blue car partially obstructing the right side. Moving forward at normal cruising speed with slight adjustment to stay centered and avoid obstacles. | {'action': 'move', 'linear_x': 2.5, 'angular_z': 0.1, 'duration': 2.0}
+[INFO] [1797371068.943375330] [ai_brain_desc_node]: [Pamięć (tylko tekst)] historia(prompt)=1615 + gen=587 (razem=2202/16384 tokenów, tury w historii: 1)
+[INFO] [1797371072.645869974] [ai_brain_desc_node]: Robot zatrzymany. Inicjuję analizę nowej klatki (Arbiter -> Describer -> Driver)...
+
+==================== TURA 2 ====================
+
+--------------------------------------------------
+[WALIDATOR] status=not_achieved_yet | The goal is to find an ambulance resembling a large delivery truck and drive up to it. In the current image, there is a red car and a black pickup truck visible down the road, but no clear ambulance or large delivery truck resembling one is present that the robot has reached. The robot is still at the crosswalk and has not approached any specific target vehicle yet.
+--------------------------------------------------
+
+--------------------------------------------------
+[DESCRIBER] (qwen/qwen3.5-9b):
+[GOAL OBSERVATION]
+The robot is approaching a crosswalk on a paved road. There is no ambulance resembling a large delivery truck visible in this frame. The closest vehicle is a red car driving towards the robot, and further back on the right side of the road, a white vehicle (possibly a truck or SUV) is present but distant.
+
+[SCENE DESCRIPTION]
+Left: A long, single-story white building with a reddish-brown tiled roof extends along the left side of the street. It features arched doorways and dark rectangular windows. A bright red fire hydrant stands on the sidewalk in the close foreground near the corner. Left-Center: A red car is driving towards the camera in the left lane, positioned just beyond the white crosswalk markings. Center: The grey asphalt road dominates the view, marked with a white zebra crossing (pedestrian crosswalk) in the immediate foreground and yellow dashed lines separating the lanes further ahead. Right-Center: Further down the road on the right side, a white vehicle, appearing to be an SUV or small truck, is visible near some trees. Right: A residential house with grey siding and a garage door is visible on the far right edge of the frame, partially obscured by a tree.
+--------------------------------------------------
+
+--------------------------------------------------
+[qwen/qwen3.5-9b] TOOL CALL: move_robot({"reason":"The robot is approaching a crosswalk with a red car driving towards it in the left lane. Need to continue forward while staying clear of the oncoming red car and move toward the white vehicle further down on the right which may be the target ambulance resembling a large delivery truck. Moving forward at normal speed with slight right adjustment to avoid the red car's path.","linear_x":3,"angular_z":0.15,"duration":2})
+--------------------------------------------------
+[INFO] [1797371116.884195073] [ai_brain_desc_node]: [QWEN MOVE] The robot is approaching a crosswalk with a red car driving towards it in the left lane. Need to continue forward while staying clear of the oncoming red car and move toward the white vehicle further down on the right which may be the target ambulance resembling a large delivery truck. Moving forward at normal speed with slight right adjustment to avoid the red car's path. | {'action': 'move', 'linear_x': 3.0, 'angular_z': 0.15, 'duration': 2.0}
+[INFO] [1797371116.888908579] [ai_brain_desc_node]: [Pamięć (tylko tekst)] historia(prompt)=2197 + gen=296 (razem=2493/16384 tokenów, tury w historii: 2)
+[INFO] [1797371120.205239586] [ai_brain_desc_node]: Robot zatrzymany. Inicjuję analizę nowej klatki (Arbiter -> Describer -> Driver)...
+
+==================== TURA 3 ====================
+
+--------------------------------------------------
+[WALIDATOR] status=not_achieved_yet | The image shows a street corner with a building, a fire hydrant, and a red car partially visible on the right. There is no ambulance resembling a large delivery truck, nor is there an accident scene visible. The target object has not been found.
+--------------------------------------------------
+
+--------------------------------------------------
+[DESCRIBER] (qwen/qwen3.5-9b):
+[GOAL OBSERVATION]
+The goal object, an ambulance resembling a large delivery truck at an accident scene, is not visible in this frame. The scene appears to be a quiet street intersection without any emergency vehicles or accidents.
+
+[SCENE DESCRIPTION]
+Left (close): A bright red fire hydrant stands prominently on the sidewalk corner. Behind it to the left is a blue mailbox mounted on a grey pole. Left-Center (medium): The grey asphalt road and white crosswalk markings are visible in the foreground. Center (medium): A long, single-story white building with a brown tiled roof dominates the background. It features rows of dark rectangular windows and arched entryways, with low green hedges lining its base. Right-Center (far): A small, leafy tree is visible on the right side of the building. Right (close): The front bumper and hood of a red car are partially visible on the far right edge of the frame.
+--------------------------------------------------
+
+--------------------------------------------------
+[qwen/qwen3.5-9b] TOOL CALL: move_robot({"reason":"The robot is at a street corner with a fire hydrant and white building on the left, and a red car partially visible on the right. No ambulance resembling a large delivery truck is present yet. Need to continue forward while staying in the center of the road, avoiding the red car on the right and keeping clear of the building on the left. Moving forward at normal cruising speed with minimal angular adjustment to maintain center position.","linear_x":3,"angular_z":0.05,"duration":2})
+--------------------------------------------------
+[INFO] [1797371161.972739573] [ai_brain_desc_node]: [QWEN MOVE] The robot is at a street corner with a fire hydrant and white building on the left, and a red car partially visible on the right. No ambulance resembling a large delivery truck is present yet. Need to continue forward while staying in the center of the road, avoiding the red car on the right and keeping clear of the building on the left. Moving forward at normal cruising speed with minimal angular adjustment to maintain center position. | {'action': 'move', 'linear_x': 3.0, 'angular_z': 0.05, 'duration': 2.0}
+[INFO] [1797371161.979981775] [ai_brain_desc_node]: [Pamięć (tylko tekst)] historia(prompt)=2701 + gen=323 (razem=3024/16384 tokenów, tury w historii: 3)
+[INFO] [1797371165.310086975] [ai_brain_desc_node]: Robot zatrzymany. Inicjuję analizę nowej klatki (Arbiter -> Describer -> Driver)...
+
+==================== TURA 4 ====================
+
+--------------------------------------------------
+[WALIDATOR] status=not_achieved_yet | The image shows a close-up view of a building's exterior wall (brick and grey siding with windows). There is no ambulance, accident scene, or large delivery truck visible in this frame. The robot is clearly not at the target location yet.
+--------------------------------------------------
+
+--------------------------------------------------
+[DESCRIBER] (qwen/qwen3.5-9b):
+[GOAL OBSERVATION]
+No ambulance resembling a large delivery truck is visible in this frame. The scene consists entirely of a building exterior and ground surface.
+
+[SCENE DESCRIPTION]
+The camera faces the side exterior of a building with low-polygonal graphics. On the far left, a dark blue corrugated wall section is visible next to a vertical red structural beam. Moving right (Left-Center), there is a grey textured wall featuring three dark rectangular windows with white frames, sitting above a yellow horizontal trim band and a red brick foundation. In the Center foreground, a light green strip (likely grass or painted ground) runs parallel to the building base, leading to a grey door frame further along the wall. To the Right-Center, the building continues with additional small windows visible in the distance near a corner. The immediate Right foreground is dominated by a white concrete path and the corner of a grey wall.
+--------------------------------------------------
+
+--------------------------------------------------
+[qwen/qwen3.5-9b] TOOL CALL: move_robot({"reason":"The robot appears to have turned too far left and is now facing a building wall instead of the road. Need to turn right to reorient toward the street and continue searching for the ambulance resembling a large delivery truck at an accident scene. Using a moderate right turn with slight forward movement to get back on course.","linear_x":1.5,"angular_z":-0.4,"duration":2})
+--------------------------------------------------
+[INFO] [1797371214.130554007] [ai_brain_desc_node]: [QWEN MOVE] The robot appears to have turned too far left and is now facing a building wall instead of the road. Need to turn right to reorient toward the street and continue searching for the ambulance resembling a large delivery truck at an accident scene. Using a moderate right turn with slight forward movement to get back on course. | {'action': 'move', 'linear_x': 1.5, 'angular_z': -0.4, 'duration': 2.0}
+[INFO] [1797371214.132741483] [ai_brain_desc_node]: [Pamięć (tylko tekst)] historia(prompt)=3208 + gen=397 (razem=3605/16384 tokenów, tury w historii: 4)
+[INFO] [1797371217.721727498] [ai_brain_desc_node]: Robot zatrzymany. Inicjuję analizę nowej klatki (Arbiter -> Describer -> Driver)...
+
+==================== TURA 5 ====================
+
+--------------------------------------------------
+[WALIDATOR] status=not_achieved_yet | The goal requires finding an ambulance resembling a large delivery truck. In the current image, there are no vehicles visible, let alone an ambulance. The scene shows a street corner with buildings and a fire hydrant, but the target is not present. Therefore, the goal is not achieved.
+--------------------------------------------------
+
+--------------------------------------------------
+[DESCRIBER] (qwen/qwen3.5-9b):
+[GOAL OBSERVATION]
+No ambulance resembling a large delivery truck is visible in this camera frame. The current view shows a quiet street corner with commercial buildings, a crosswalk, and a fire hydrant, but no accident scene or vehicle suitable for the delivery task is present.
+
+[SCENE DESCRIPTION]
+Left Close: A bright red fire hydrant stands prominently in the immediate foreground on the left. Left-Center Medium: A blue mailbox sits on the sidewalk near the corner of a beige building featuring arched windows and a red sign reading 'Salon'. Center Close: The asphalt road surface is visible, marked with a yellow dashed line and white crosswalk stripes in the immediate foreground. Center Medium: A long, single-story white building with a reddish-brown roof dominates the center view, featuring dark rectangular windows and arched alcoves, with green bushes lining its base. Right-Center Medium: The white building continues to the right, bordered by a strip of green grass and low bushes. Right Far: The top of a tree and the blue sky with scattered clouds are visible in the background on the far right.
+--------------------------------------------------
+
+--------------------------------------------------
+[qwen/qwen3.5-9b] TOOL CALL: move_robot({"reason":"The robot is back at a street corner with a fire hydrant and white building visible. No ambulance resembling a large delivery truck has been found yet. Need to continue driving forward along the road to search for the target vehicle and accident scene. Moving forward at normal cruising speed while staying centered on the road.","linear_x":3,"angular_z":0.1,"duration":2})
+--------------------------------------------------
+[INFO] [1797371259.675393152] [ai_brain_desc_node]: [QWEN MOVE] The robot is back at a street corner with a fire hydrant and white building visible. No ambulance resembling a large delivery truck has been found yet. Need to continue driving forward along the road to search for the target vehicle and accident scene. Moving forward at normal cruising speed while staying centered on the road. | {'action': 'move', 'linear_x': 3.0, 'angular_z': 0.1, 'duration': 2.0}
+[INFO] [1797371259.678469646] [ai_brain_desc_node]: [Pamięć (tylko tekst)] historia(prompt)=3743 + gen=396 (razem=4139/16384 tokenów, tury w historii: 5)
+[INFO] [1797371263.216174783] [ai_brain_desc_node]: Robot zatrzymany. Inicjuję analizę nowej klatki (Arbiter -> Describer -> Driver)...
+
+==================== TURA 6 ====================
+
+--------------------------------------------------
+[WALIDATOR] status=not_achieved_yet | The goal involves finding the ambulance and driving up to it. While the ambulance (the large vehicle with red stripes on the left) is visible, the robot is currently positioned across an intersection/crosswalk, separated by some distance. The robot has not yet arrived at the immediate vicinity of the ambulance to deliver the kit. Therefore, the goal is not achieved yet.
+--------------------------------------------------
+
+--------------------------------------------------
+[DESCRIBER] (qwen/qwen3.5-9b):
+[GOAL OBSERVATION]
+An ambulance resembling a large delivery truck is visible on the far left side of the frame. It is a grey boxy vehicle with a red horizontal stripe and a blue medical symbol, matching the target description.
+
+[SCENE DESCRIPTION]
+Left: A large grey vehicle, identified as the ambulance, occupies the left edge. It has a red stripe along the side and a blue symbol. Behind it, the brown roof of a house is visible. A tall street lamp post stands near the vehicle.
+Left-Center: The asphalt road stretches forward, marked with dashed yellow lines indicating lane separation. Another street lamp pole is visible further down the road against the sky.
+Center: A tree with dark green foliage stands on a concrete sidewalk or median strip. Two tall, thin grey poles rise vertically in the background near the tree.
+Right-Center: The area transitions from the sidewalk to a grassy verge.
+Right: A small grey car is parked on the grass, facing away from the camera.
+Close: The immediate foreground shows road surface with white crosswalk stripes and a thick solid white line separating lanes.
+--------------------------------------------------
+
+--------------------------------------------------
+[qwen/qwen3.5-9b] TOOL CALL: move_robot({"reason":"The ambulance resembling a large delivery truck is visible on the far left side of the frame - a grey boxy vehicle with red stripe and blue medical symbol. The robot is currently at a crosswalk, separated from the ambulance by some distance. Need to drive forward while turning left slightly to approach the ambulance and get closer to it for delivering the first aid kit.","linear_x":3,"angular_z":-0.3,"duration":2})
+--------------------------------------------------
+[INFO] [1797371309.708318471] [ai_brain_desc_node]: [QWEN MOVE] The ambulance resembling a large delivery truck is visible on the far left side of the frame - a grey boxy vehicle with red stripe and blue medical symbol. The robot is currently at a crosswalk, separated from the ambulance by some distance. Need to drive forward while turning left slightly to approach the ambulance and get closer to it for delivering the first aid kit. | {'action': 'move', 'linear_x': 3.0, 'angular_z': -0.3, 'duration': 2.0}
+[INFO] [1797371309.715186471] [ai_brain_desc_node]: [Pamięć (tylko tekst)] historia(prompt)=4294 + gen=388 (razem=4682/16384 tokenów, tury w historii: 6)
+[INFO] [1797371313.343762222] [ai_brain_desc_node]: Robot zatrzymany. Inicjuję analizę nowej klatki (Arbiter -> Describer -> Driver)...
+
+==================== TURA 7 ====================
+
+--------------------------------------------------
+[WALIDATOR] status=not_achieved_yet | The goal requires driving up to the ambulance to deliver a kit. While the ambulance (resembling a large truck with red stripes and a Star of Life symbol) is clearly visible and identified, the robot is currently at a distance across the crosswalk. It has not yet arrived 'up to' the vehicle to perform the delivery action.
+--------------------------------------------------
+
+--------------------------------------------------
+[DESCRIBER] (qwen/qwen3.5-9b):
+[GOAL OBSERVATION]
+A large ambulance resembling a delivery truck is visible in the Left-Center area at medium distance, parked on the side of the road.
+
+[SCENE DESCRIPTION]
+Left: A large tree with dense dark green foliage dominates the close view. Behind it at medium distance is a beige house with white window trim and a brown roof overhang. Left-Center: Slightly behind the tree is a dark grey building structure. Prominently here is a silver ambulance-style vehicle with a horizontal red stripe and a blue Star of Life symbol on the side, parked near the curb. Center: The foreground shows a paved grey road surface featuring white rectangular crosswalk markings and a solid yellow line extending into the distance. Right-Center: A tall, slender grey street lamp post stands against the sky. Right: Another street light pole is visible further down the road in the far distance.
+--------------------------------------------------
+
+--------------------------------------------------
+[qwen/qwen3.5-9b] TOOL CALL: move_robot({"reason":"The ambulance resembling a large delivery truck (silver with red stripe and blue Star of Life symbol) is clearly visible in the Left-Center area, parked near the curb. The robot is still across the crosswalk at a distance. Need to continue driving forward while turning left to approach the ambulance and get close enough to deliver the first aid kit.","linear_x":3,"angular_z":-0.35,"duration":2})
+--------------------------------------------------
+[INFO] [1797371356.264113660] [ai_brain_desc_node]: [QWEN MOVE] The ambulance resembling a large delivery truck (silver with red stripe and blue Star of Life symbol) is clearly visible in the Left-Center area, parked near the curb. The robot is still across the crosswalk at a distance. Need to continue driving forward while turning left to approach the ambulance and get close enough to deliver the first aid kit. | {'action': 'move', 'linear_x': 3.0, 'angular_z': -0.35, 'duration': 2.0}
+[INFO] [1797371356.267644155] [ai_brain_desc_node]: [Pamięć (tylko tekst)] historia(prompt)=4801 + gen=346 (razem=5147/16384 tokenów, tury w historii: 7)
+[INFO] [1797371359.618806948] [ai_brain_desc_node]: Robot zatrzymany. Inicjuję analizę nowej klatki (Arbiter -> Describer -> Driver)...
+
+==================== TURA 8 ====================
+
+--------------------------------------------------
+[WALIDATOR] status=not_achieved_yet | The robot is driving down a road and has spotted a vehicle (likely the ambulance) on the left edge, but it is not yet positioned next to it to deliver the kit. The view is not blocked; the road ahead is clear. The goal of 'driving up to it' is in progress but not completed.
+--------------------------------------------------
+
+--------------------------------------------------
+[DESCRIBER] (qwen/qwen3.5-9b):
+[GOAL OBSERVATION]
+The robot is facing down a straight road with yellow dashed markings. On the far left edge, the rear section of a large, boxy vehicle with grey and red coloring (likely the target ambulance) is partially visible. A tall utility pole stands on the sidewalk to the right, and another tree is visible further down the road on the right side.
+
+[SCENE DESCRIPTION]
+Left: Close to the camera on the left edge is the rear corner of a grey vehicle with red horizontal stripes. Further up on the left sidewalk is a tall, thin grey pole. The grey concrete sidewalk extends along the left side. Left-Center: The grey asphalt road surface stretches forward. In the distance, a street lamp post with a curved neck stands near the curb. Far: The sky is blue with scattered white clouds, meeting the horizon flatly. Center: Close to the camera are yellow dashed lines painted on the grey asphalt. Medium distance reveals the continuation of the grey road surface leading toward the vanishing point. Far: The road perspective converges at the horizon line. Right-Center: The edge of the grey sidewalk is visible. A medium-sized tree with dark green foliage stands in a grassy area next to the road. Far: Green grass and the blue sky continue to the right horizon. Right: Close to the camera on the right is a tall grey vertical pole. Medium distance shows the grey concrete sidewalk running parallel to the road. Far: The green grass verge and blue sky fill the background.
+--------------------------------------------------
+
+--------------------------------------------------
+[qwen/qwen3.5-9b] TOOL CALL: move_robot({"reason":"The ambulance (grey vehicle with red horizontal stripes) is visible on the far left edge of the frame. The robot needs to continue driving forward while turning left to position itself alongside the ambulance for delivering the first aid kit. Using moderate forward speed with a stronger left turn to get closer and properly positioned next to the target vehicle.","linear_x":3,"angular_z":-0.4,"duration":2})
+--------------------------------------------------
+[INFO] [1797371412.258032811] [ai_brain_desc_node]: [QWEN MOVE] The ambulance (grey vehicle with red horizontal stripes) is visible on the far left edge of the frame. The robot needs to continue driving forward while turning left to position itself alongside the ambulance for delivering the first aid kit. Using moderate forward speed with a stronger left turn to get closer and properly positioned next to the target vehicle. | {'action': 'move', 'linear_x': 3.0, 'angular_z': -0.4, 'duration': 2.0}
+[INFO] [1797371412.260459264] [ai_brain_desc_node]: [Pamięć (tylko tekst)] historia(prompt)=5432 + gen=255 (razem=5687/16384 tokenów, tury w historii: 8)
+[INFO] [1797371415.490996658] [ai_brain_desc_node]: Robot zatrzymany. Inicjuję analizę nowej klatki (Arbiter -> Describer -> Driver)...
+
+==================== TURA 9 ====================
+
+[TEST_DONE] reason=MAX_TURNS_8_REACHED elapsed=495.8s

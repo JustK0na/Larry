@@ -439,7 +439,8 @@ def convert(
 
     world.append(build_crosswalk_group(center_x, center_y, 5.026))
 
-    # Keep sidewalks inside crop box with clean concrete PBR materials and low 3 cm curb height
+    # Keep sidewalks inside crop box as visual-only concrete slabs (no <collision>, like roads/crosswalks,
+    # so Larry rides smoothly on ground_plane at z=5.01 without snagging wheels on concave polyline edges)
     sidewalk_height = 0.03
     sidewalk_count = 0
     for model in src_world.findall("model"):
@@ -457,6 +458,9 @@ def convert(
                 continue
 
         new_m = ET.fromstring(ET.tostring(model, encoding="unicode"))
+        for link_el in new_m.findall("link"):
+            for col_el in list(link_el.findall("collision")):
+                link_el.remove(col_el)
         for h_el in new_m.findall(".//polyline/height"):
             h_el.text = f"{sidewalk_height:.2f}"
         for vis in new_m.findall(".//visual"):
