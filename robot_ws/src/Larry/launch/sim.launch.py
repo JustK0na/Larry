@@ -15,15 +15,17 @@ def generate_launch_description():
     gz_resource_path = f"{models_dir}:{existing_gz_path}" if existing_gz_path else models_dir
     set_gz_resource_path = SetEnvironmentVariable('GZ_SIM_RESOURCE_PATH', gz_resource_path)
 
-    xacro_file = os.path.join(pkg_share, 'urdf', 'larry_bot.urdf.xacro')
+    # --- Wybór modelu robota (zakomentuj/odkomentuj aby przełączyć) ---
+    # xacro_file = os.path.join(pkg_share, 'urdf', 'larry_bot_1x.urdf.xacro')  # oryginalny 1x (na parking.sdf użyj -z 0.15)
+    xacro_file = os.path.join(pkg_share, 'urdf', 'larry_bot.urdf.xacro')       # powiększony 4.5x z wbudowaną kamerą
     robot_desc = xacro.process_file(xacro_file).toxml()
 
     # --- Wybór świata i punktu startowego (zakomentuj/odkomentuj aby przełączyć) ---
     # world_file = os.path.join(pkg_share, 'worlds', 'parking.sdf')
-    # spawn_args = ['-name', 'larry', '-string', robot_desc, '-x', '0.0', '-y', '0.0', '-z', '0.90', '-Y', '0.0']
+    # spawn_args = ['-name', 'larry', '-string', robot_desc, '-x', '0.0', '-y', '0.0', '-z', '0.675', '-Y', '0.0']  # dla 1x: -z 0.15
 
     world_file = os.path.join(pkg_share, 'worlds', 'simple_city_harmonic.sdf')
-    spawn_args = ['-name', 'larry', '-string', robot_desc, '-x', '45.0', '-y', '-18.0', '-z', '5.91', '-Y', '1.57']
+    spawn_args = ['-name', 'larry', '-string', robot_desc, '-x', '45.0', '-y', '-18.0', '-z', '5.685', '-Y', '1.57']
 
     # Wywołanie domyślnego skryptu startowego Gazebo
     gazebo = IncludeLaunchDescription(

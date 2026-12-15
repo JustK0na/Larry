@@ -22,7 +22,9 @@ class MoveRobotArgs(BaseModel):
         le=MAX_LINEAR_SPEED,
         description=(
             f"Forward/backward velocity in m/s (range -{MAX_LINEAR_SPEED} to {MAX_LINEAR_SPEED}). "
-            "Positive moves forward, negative reverses, 0.0 rotates in place."
+            "Positive moves forward, negative reverses, 0.0 rotates in place. "
+            "Linear speed guide (absolute value): 0.5 = slowest/precise adjustment, "
+            "1.5 = slow/cautious, 3.0 = normal cruising speed, 5.0 = fastest/max speed."
         ),
     )
     angular_z: float = Field(
@@ -31,7 +33,9 @@ class MoveRobotArgs(BaseModel):
         le=MAX_ANGULAR_SPEED,
         description=(
             f"Angular velocity in rad/s (range -{MAX_ANGULAR_SPEED} to {MAX_ANGULAR_SPEED}). "
-            "Positive turns left, negative turns right, 0.0 drives straight."
+            "Positive turns left, negative turns right, 0.0 drives straight. "
+            "Turn strength guide (absolute value): 0.1 = light turn, 0.3 = normal turn, "
+            "0.5 = sharp turn, above 0.5 = very sharp turn."
         ),
     )
     duration: float = Field(
@@ -60,10 +64,11 @@ ROBOT_TOOLS = [
             "description": (
                 "Move the mobile robot with custom linear and angular velocities for a chosen duration. "
                 "Combine linear_x and angular_z to drive smoothly in a curve around obstacles. "
-                "angular_z below 0 means turning right and positive value means turning left. "
-                "linear_x below 0 means backing up and positive value means going forward. "
-                "use values below 0.5 ONLY for for small precise adjustements, normally use larger values. "
-                "u can use any float values between 0.0 and 5.0 for speed and any float value between 0.5 and 3.0 fo duration"
+                "LINEAR SPEED (linear_x, m/s): positive = forward, negative = reverse, 0.0 = rotate in place; "
+                "magnitude guide: 0.5 = slowest/precise, 1.5 = slow, 3.0 = normal cruising, 5.0 = fastest. "
+                "ANGULAR TURN (angular_z, rad/s): positive = left, negative = right, 0.0 = straight; "
+                "magnitude guide: 0.1 = light turn, 0.3 = normal turn, 0.5 = sharp turn, >0.5 = very sharp turn. "
+                "DURATION (duration, seconds): float between 0.5 and 3.0."
             ),
             "parameters": MoveRobotArgs.model_json_schema(),
         },

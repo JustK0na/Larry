@@ -439,7 +439,8 @@ def convert(
 
     world.append(build_crosswalk_group(center_x, center_y, 5.026))
 
-    # Keep sidewalks inside crop box with clean concrete PBR materials
+    # Keep sidewalks inside crop box with clean concrete PBR materials and low 3 cm curb height
+    sidewalk_height = 0.03
     sidewalk_count = 0
     for model in src_world.findall("model"):
         mname = model.attrib.get("name", "")
@@ -456,6 +457,8 @@ def convert(
                 continue
 
         new_m = ET.fromstring(ET.tostring(model, encoding="unicode"))
+        for h_el in new_m.findall(".//polyline/height"):
+            h_el.text = f"{sidewalk_height:.2f}"
         for vis in new_m.findall(".//visual"):
             old_mat = vis.find("material")
             if old_mat is not None:
@@ -485,6 +488,9 @@ def convert(
 
         pose_str = (inc.findtext("pose") or "0 0 0 0 0 0").strip()
         pose_vals = [float(v) for v in pose_str.split()]
+        # Lower props that sat on top of the original 0.15 m sidewalk (z=5.16) so they rest flush on the 0.03 m sidewalk
+        if abs(pose_vals[2] - 5.16) < 0.02:
+            pose_vals[2] = 5.01 + sidewalk_height
         dist = math.hypot(pose_vals[0] - center_x, pose_vals[1] - center_y)
         if radius is not None and dist > radius:
             continue
