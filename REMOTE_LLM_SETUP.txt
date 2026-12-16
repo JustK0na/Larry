@@ -1,6 +1,16 @@
 ====================================================================
-LARRY - INSTRUKCJA PODŁĄCZENIA DO ZDALNEGO SERWERA LLM (LM STUDIO)
+LARRY - INSTRUKCJA URUCHOMIENIA (LIDAR 360° + ZDALNY SERWER LLM)
 ====================================================================
+
+AKTUALNA KONFIGURACJA DOMYŚLNA (gałąź feat/lidar-tool):
+  - Robot:     Larry 4.5x z kamerą wbudowaną z przodu + LiDAR 2D 360°
+               na dachu (z = 0.915 m, zakres 0.30-20.0 m, topic /scan)
+  - Świat:     simple_city_harmonic.sdf (chodniki bez kolizji, PBR)
+  - Mózg AI:   robot_ws/src/Larry/scripts/brain_connect_desc.py
+               (Arbiter -> Describer -> Driver tekstowy + narzędzie scan_lidar)
+  - Serwer:    LOCAL = False -> http://localhost:1234/v1 (qwen/qwen3.5-9b)
+  - LiDAR:     robot_ws/src/Larry/scripts/lidar_utils.py
+               (zasięg 15.0 m, max 6 najbliższych obiektów, klasteryzacja polarna)
 
 UWAGA BEZPIECZEŃSTWA:
   Nie wpisuj ani nie commituj prawdziwego hasła SSH ani klucza API
@@ -25,58 +35,79 @@ wpisz hasło otrzymane w mailu. Po zalogowaniu terminal nic nie wypisze
 (flaga -N) — oznacza to, że tunel działa i przekierowuje port 1234.
 
 --------------------------------------------------------------------
-2. USTAW KLUCZ API (Terminal 2 - w środowisku ubuntu-matlab)
+2. ZBUDUJ PAKIET I URUCHOM GAZEBO Z LIDAREM (Terminal 2)
 --------------------------------------------------------------------
-Jednorazowo w bieżącej sesji terminala:
-
-  export OPENAI_API_KEY="<KLUCZ_API_Z_MAILA>"
-
-Aby nie wpisywać klucza za każdym razem, możesz dodać tę linię na końcu
-pliku ~/.bashrc (poza repozytorium Git), a następnie uruchomić:
-
-  source ~/.bashrc
-
---------------------------------------------------------------------
-3. KONFIGURACJA W SKRYPCIE LARRY'EGO
---------------------------------------------------------------------
-W pliku:
-  - robot_ws/src/Larry/scripts/brain_connect_desc.py  (Arbiter + Describer + Driver)
-  lub
-  - robot_ws/src/Larry/scripts/brain_connect.py       (wersja bazowa)
-
-ustaw na górze pliku:
-
-  LOCAL = False
-  REMOTE_BASE_URL = "http://localhost:1234/v1"
-  REMOTE_MODEL = "qwen/qwen3.5-9b"
-
-(Aby wrócić do lokalnej Ollamy na własnym PC, wystarczy zmienić z powrotem
-na LOCAL = True.)
-
---------------------------------------------------------------------
-4. URUCHOMIENIE SYMULACJI I SKRYPTU
---------------------------------------------------------------------
-Wejdź do kontenera i uruchom symulację Gazebo (Terminal 2):
+Wejdź do kontenera ubuntu-matlab, zbuduj pakiet Larry (wymagane po
+pobraniu zmian w URDF / sim.launch.py / świecie) i uruchom symulację:
 
   distrobox enter ubuntu-matlab
   cd ~/studia/projektSpecjalnosciowyMagisterka/robot_ws
   source /opt/ros/jazzy/setup.bash
+  colcon build --packages-select Larry
   source install/setup.bash
   ros2 launch Larry sim.launch.py
 
-W kolejnym terminalu (Terminal 3) uruchom mózg robota:
+Launch automatycznie uruchamia:
+  - Gazebo Harmonic (simple_city_harmonic.sdf + Larry 4.5x z kamerą i LiDAR-em)
+  - ros_gz_bridge (/clock, /cmd_vel, /odom, /tf, /camera/image_raw, /scan)
+  - robot_driver.py (sterownik silników /ai_command -> /cmd_vel)
+
+--------------------------------------------------------------------
+3. USTAW KLUCZ API I URUCHOM MÓZG ROBOTA (Terminal 3)
+--------------------------------------------------------------------
+Jednorazowo możesz dodać export OPENAI_API_KEY na końcu ~/.bashrc
+(poza repozytorium Git), wtedy nie trzeba wpisywać klucza w każdej sesji.
 
   distrobox enter ubuntu-matlab
   cd ~/studia/projektSpecjalnosciowyMagisterka/robot_ws
   source /opt/ros/jazzy/setup.bash
   source install/setup.bash
   source .venv_unified/bin/activate
-  export OPENAI_API_KEY="<KLUCZ_API_Z_MAILA>"   # jeśli nie ma w ~/.bashrc
+  export OPENAI_API_KEY="<KLUCZ_API_Z_MAILA>"
   python3 src/Larry/scripts/brain_connect_desc.py
 
+Opcjonalnie z jednoczesnym zapisem logu do folderu llm_logs/:
+
+  python3 -u src/Larry/scripts/brain_connect_desc.py | tee ../llm_logs/moj_test.log
+
+Po uruchomieniu wpisz cel robota po polsku (w trybie LOCAL = False skrypt
+nie pyta o wybór modelu — używa od razu REMOTE_MODEL = "qwen/qwen3.5-9b").
+Gdy sterownik uzna, że potrzebuje dokładnych odległości i kątów w 360°,
+sam wywoła narzędzie scan_lidar(), a pełny blok [LIDAR SCAN] wypisze się
+w konsoli razem z komunikatami [WALIDATOR], [DESCRIBER] i [QWEN MOVE].
+
 --------------------------------------------------------------------
-5. SZYBKI TEST POŁĄCZENIA (BEZ GAZEBO)
+4. OPCJONALNY PODGLĄD KAMERY I SZYBKA DIAGNOSTYKA (Terminal 4)
 --------------------------------------------------------------------
-Przy aktywnym tunelu SSH możesz sprawdzić listę modeli:
+Podgląd obrazu z kamery robota:
+
+  distrobox enter ubuntu-matlab
+  cd ~/studia/projektSpecjalnosciowyMagisterka/robot_ws
+  source /opt/ros/jazzy/setup.bash
+  source .venv_unified/bin/activate
+  python3 src/Larry/scripts/camera_check.py
+
+Sprawdzenie, czy LiDAR publikuje na /scan:
+
+  ros2 topic echo /scan --once
+
+Sprawdzenie połączenia z LM Studio przez tunel SSH (bez Gazebo):
 
   curl -H "Authorization: Bearer $OPENAI_API_KEY" http://localhost:1234/v1/models
+
+--------------------------------------------------------------------
+5. STROJENIE I PRZEŁĄCZANIE KONFIGURACJI
+--------------------------------------------------------------------
+- Parametry LiDAR-u (zasięg, liczba obiektów, progi klasteryzacji):
+    robot_ws/src/Larry/scripts/lidar_utils.py  (stałe na górze pliku:
+    LIDAR_MAX_RANGE=15.0, LIDAR_MAX_OBJECTS=6, LIDAR_JUMP_BASE=1.00)
+
+- Powrót do lokalnej Ollamy na własnym PC:
+    robot_ws/src/Larry/scripts/brain_connect_desc.py -> ustaw LOCAL = True
+
+- Przełączenie świata (parking.sdf) lub rozmiaru robota (larry_bot_1x):
+    robot_ws/src/Larry/launch/sim.launch.py (odkomentuj odpowiednie linie
+    i uruchom ponownie `colcon build --packages-select Larry`)
+
+- Awaryjne zamknięcie zawieszonego Gazebo w kontenerze:
+    pkill -9 -f "[g]z sim"
