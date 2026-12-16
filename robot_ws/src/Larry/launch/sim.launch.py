@@ -54,6 +54,7 @@ def generate_launch_description():
             '/model/larry/tf@tf2_msgs/msg/TFMessage[gz.msgs.Pose_V',
             '/model/larry/odometry@nav_msgs/msg/Odometry[gz.msgs.Odometry',
             '/camera/image_raw@sensor_msgs/msg/Image[gz.msgs.Image',
+            '/scan@sensor_msgs/msg/LaserScan[gz.msgs.LaserScan',
         ],
         remappings=[
             # Zmiana długiej nazwy z Gazebo na standardowe /odom w ROS 2

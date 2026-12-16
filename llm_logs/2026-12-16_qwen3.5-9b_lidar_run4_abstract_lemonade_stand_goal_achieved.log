@@ -1,0 +1,153 @@
+[1/3] Opening SSH tunnel to university LM Studio...
+[1/3] SSH tunnel OPEN on localhost:1234.
+[2/3] Launching Gazebo city simulation (sim.launch.py)...
+[2/3] Gazebo simulation started (/scan topic detected=True).
+[3/3] Starting brain_connect_desc.py (MAX_TURNS=10, GOAL='Chcesz otworzyć stoisko z lemoniadą — znajdź dobre, bezpieczne i widoczne miejsce przy chodniku albo skrzyżowaniu z dala od środka jezdni i zatrzymaj się tam.')...
+
+=== LARRY EJAJ (ARBITER + DESCRIBER + TEXT-ONLY DRIVER) ===
+Serwer: REMOTE OpenAI-API (http://localhost:1234/v1)
+1. Podaj cel robota: Model zdalny (tłumaczenie + arbiter + describer): qwen/qwen3.5-9b
+
+qwen/qwen3.5-9b tłumaczy...
+
+==================================================
+[QWEN/QWEN3.5-9B] CZYSTY CEL DLA WALIDATORA: 'Find a safe, visible spot near a sidewalk or intersection away from the road center to set up a lemonade stand and stop there.'
+[QWEN/QWEN3.5-9B] PROMPT DLA DESCRIBERA:     'Exact robot goal: Find a safe, visible spot near a sidewalk or intersection away from the road center to set up a lemonade stand and stop there. Describe this camera frame in detail as JSON.'
+[QWEN/QWEN3.5-9B] PROMPT DLA STEROWNIKA:     'Goal: Find a safe, visible spot near a sidewalk or intersection away from the road center to set up a lemonade stand and stop there.. Read the arbiter verdict and scene description below. You may call `scan_lidar` first if you want 360-degree object distances and angles, then call `move_robot` or `stop_robot`.'
+==================================================
+
+[INFO] [1797419138.092756841] [ai_brain_desc_node]: Mózg gotowy [vision=qwen/qwen3.5-9b | driver=qwen/qwen3.5-9b | ARBITER + DESCRIBER + TEXT TOOLS | REMOTE OpenAI-API (http://localhost:1234/v1)], limit pamięci: 16384 tokenów. Czekam na sygnał gotowości od sterownika...
+[INFO] [1797419138.129860135] [ai_brain_desc_node]: Robot zatrzymany. Inicjuję analizę nowej klatki (Arbiter -> Describer -> Driver)...
+
+==================== TURA 1 ====================
+
+--------------------------------------------------
+[WALIDATOR] status=not_achieved_yet | The robot is currently driving down the center of the road, straddling the yellow line. This is not a safe spot 'away from the road center' for a lemonade stand. The robot has not yet maneuvered to the sidewalk or stopped at a safe location.
+--------------------------------------------------
+
+--------------------------------------------------
+[DESCRIBER] (qwen/qwen3.5-9b):
+[GOAL OBSERVATION]
+The robot is positioned at an intersection with visible crosswalk markings, which is a suitable location to stop and set up a stand if traffic clears. To the immediate right, a blue car is very close, potentially obstructing that side of the road or sidewalk. Ahead, a red sedan and a dark SUV are in the driving lanes. The presence of sidewalks along the left side near the white building suggests a viable area for the lemonade stand once the robot moves to the side.
+
+[SCENE DESCRIPTION]
+Left: A red fire hydrant stands close to the curb. Next to it is a long white building with a reddish-brown roof and a row of black windows. Left-Center: The white building continues into the distance, separated from the road by a strip of green grass. A tree is visible at the far corner of the intersection. Center: The grey asphalt road stretches forward, marked by a dashed yellow line in the center and white stripes indicating a crosswalk at the intersection. Right-Center: A dark SUV is driving in the right lane ahead. Several green trees are clustered near the corner of a house on the right side. Right: The rear side of a blue car dominates the immediate foreground, showing its wheel and window.
+--------------------------------------------------
+
+--------------------------------------------------
+[qwen/qwen3.5-9b] TOOL CALL: move_robot({"reason":"Robot is straddling the yellow center line at an intersection, which is not a safe spot for the lemonade stand. The left side has a white building with sidewalks nearby. I need to turn left and move forward toward the sidewalk area on the left side, away from the road center and the blue car on the right.","linear_x":2,"angular_z":0.3,"duration":1.5})
+--------------------------------------------------
+[INFO] [1797419206.210207819] [ai_brain_desc_node]: [QWEN MOVE] Robot is straddling the yellow center line at an intersection, which is not a safe spot for the lemonade stand. The left side has a white building with sidewalks nearby. I need to turn left and move forward toward the sidewalk area on the left side, away from the road center and the blue car on the right. | {'action': 'move', 'linear_x': 2.0, 'angular_z': 0.3, 'duration': 1.5}
+[INFO] [1797419206.212780845] [ai_brain_desc_node]: [Pamięć (tylko tekst)] historia(prompt)=1932 + gen=554 (razem=2486/16384 tokenów, tury w historii: 1)
+[INFO] [1797419208.240638424] [ai_brain_desc_node]: Robot zatrzymany. Inicjuję analizę nowej klatki (Arbiter -> Describer -> Driver)...
+
+==================== TURA 2 ====================
+
+--------------------------------------------------
+[WALIDATOR] status=not_achieved_yet | The robot is currently positioned on the roadway, approaching an intersection with a crosswalk and a building to the left. While there is a sidewalk and a potential spot near the curb (where the fire hydrant is), the robot has not yet maneuvered into that safe spot or stopped. It is still driving along the road surface next to other vehicles. Therefore, the goal of finding and stopping at a safe spot has not been completed.
+--------------------------------------------------
+
+--------------------------------------------------
+[DESCRIBER] (qwen/qwen3.5-9b):
+[GOAL OBSERVATION]
+The robot is positioned at an intersection with a clear view of the road ahead and a sidewalk to the left. The sidewalk near the building on the left appears to be a safe, visible spot for setting up the lemonade stand.
+
+[SCENE DESCRIPTION]
+Left: Medium distance shows a white single-story building with a reddish-brown roof and dark windows. A red fire hydrant stands prominently on the sidewalk near the corner. Left-Center: Close to medium distance reveals the edge of the grey asphalt road and a white curb bordering the sidewalk area. Center: Medium distance features white rectangular crosswalk markings painted on the road. A red car is visible further down the street in the opposite lane. Right-Center: Medium distance displays a dark-colored SUV or truck in the distance. Yellow dashed lane divider lines are visible on the pavement. Right: Far distance shows green trees on the grassy verge to the right of the road.
+--------------------------------------------------
+
+--------------------------------------------------
+[qwen/qwen3.5-9b] TOOL CALL: move_robot({"reason":"Robot is still on the roadway approaching the intersection. The safe spot for the lemonade stand is near the sidewalk on the left side where the white building and fire hydrant are located. I need to continue turning left and moving forward to position the robot closer to that curb/sidewalk area, away from the road center.","linear_x":2.5,"angular_z":0.4,"duration":1.5})
+--------------------------------------------------
+[INFO] [1797419302.979590916] [ai_brain_desc_node]: [QWEN MOVE] Robot is still on the roadway approaching the intersection. The safe spot for the lemonade stand is near the sidewalk on the left side where the white building and fire hydrant are located. I need to continue turning left and moving forward to position the robot closer to that curb/sidewalk area, away from the road center. | {'action': 'move', 'linear_x': 2.5, 'angular_z': 0.4, 'duration': 1.5}
+[INFO] [1797419302.983227028] [ai_brain_desc_node]: [Pamięć (tylko tekst)] historia(prompt)=2493 + gen=386 (razem=2879/16384 tokenów, tury w historii: 2)
+[INFO] [1797419305.125163238] [ai_brain_desc_node]: Robot zatrzymany. Inicjuję analizę nowej klatki (Arbiter -> Describer -> Driver)...
+
+==================== TURA 3 ====================
+
+--------------------------------------------------
+[WALIDATOR] status=blocked_must_reverse | The image shows a large area of plain white/light grey at the bottom, which fills a significant portion of the view. According to the specific instruction provided ('remember that plain color as an image is evidence that robot is too close to something and therefore stuck'), this indicates the robot is positioned too close to the ground or sidewalk surface. Additionally, the left side is obstructed by a brick wall and blue structure. The robot appears to be 'stuck' in a close proximity that prevents it from being in a stable 'stopped' position suitable for setting up a stand, or simply that its view is blocked by its own proximity to the environment. It needs to reverse or move back to establish a proper position.
+--------------------------------------------------
+
+--------------------------------------------------
+[DESCRIBER] (qwen/qwen3.5-9b):
+[GOAL OBSERVATION]
+The robot is currently positioned on a flat concrete sidewalk adjacent to a brick structure on the left. This location appears safe for a lemonade stand as it is clearly on pedestrian territory away from the immediate road center. The area to the right, near the red fire hydrant, looks like an open corner of the sidewalk at an intersection, which would be an ideal spot for visibility and setup. The presence of a 'Salon' and other buildings across the street suggests a commercial zone with potential customers.
+
+[SCENE DESCRIPTION]
+Left: Close up is dominated by a brick wall base topped with blue corrugated siding and red/yellow vertical stripes. Far behind this wall, a corner of a brick building is visible. Left-Center: At medium distance, the street corner is visible across the road, showing part of the building facade. Center: Close range shows light grey concrete pavement. Medium range reveals a patch of green grass on the sidewalk and the asphalt street. Far range features a prominent two-story brick building with a 'Salon' sign and arched windows, alongside a tall street lamp post. Right-Center: Across the street to the right stands a white single-story building with a low roof and large dark windows. A blue mailbox sits near the curb in front of it. Right: Close to medium distance features a red fire hydrant on the sidewalk edge. Far distance shows a blue sky with scattered clouds.
+--------------------------------------------------
+
+--------------------------------------------------
+[qwen/qwen3.5-9b] TOOL CALL: move_robot({"reason":"The arbiter indicates the robot is too close to something and appears stuck. The robot is on the sidewalk near a brick wall on the left, but this position is not ideal. I need to reverse to pull back from this close proximity. The right side shows a red fire hydrant on the sidewalk edge at the intersection corner, which would be an ideal visible spot for the lemonade stand. I'll reverse and slightly turn right to reposition toward that better location.","linear_x":-2,"angular_z":0.2,"duration":1.5})
+--------------------------------------------------
+[INFO] [1797419401.282171518] [ai_brain_desc_node]: [QWEN MOVE] The arbiter indicates the robot is too close to something and appears stuck. The robot is on the sidewalk near a brick wall on the left, but this position is not ideal. I need to reverse to pull back from this close proximity. The right side shows a red fire hydrant on the sidewalk edge at the intersection corner, which would be an ideal visible spot for the lemonade stand. I'll reverse and slightly turn right to reposition toward that better location. | {'action': 'move', 'linear_x': -2.0, 'angular_z': 0.2, 'duration': 1.5}
+[INFO] [1797419401.285139389] [ai_brain_desc_node]: [Pamięć (tylko tekst)] historia(prompt)=3207 + gen=439 (razem=3646/16384 tokenów, tury w historii: 3)
+[INFO] [1797419403.265643640] [ai_brain_desc_node]: Robot zatrzymany. Inicjuję analizę nowej klatki (Arbiter -> Describer -> Driver)...
+
+==================== TURA 4 ====================
+
+--------------------------------------------------
+[WALIDATOR] status=not_achieved_yet | The goal is to find a safe spot and stop to set up a lemonade stand. The current image shows the robot driving on the road surface (indicated by the grey asphalt and white lane line) next to a building. The robot has not yet pulled over or stopped at a designated spot near the sidewalk (which is visible to the right of the building wall). It is still in transit/moving along the street, so the goal of stopping and setting up is not achieved.
+--------------------------------------------------
+
+--------------------------------------------------
+[DESCRIBER] (qwen/qwen3.5-9b):
+[GOAL OBSERVATION]
+The robot is currently positioned extremely close to a building wall on the left, likely obstructing its ability to pull up to the curb safely. To set up a lemonade stand, the robot needs to move right towards the sidewalk area visible in front of the 'Salon' building, which offers more space away from the immediate road edge on the left.
+
+[SCENE DESCRIPTION]
+Left-Center: A large building facade dominates this area, featuring a brown brick base and upper dark blue corrugated metal siding with yellow and red horizontal trim. Center: The view continues along the side of this building, showing the texture of the blue metal and brick. Right-Center: In the background, an older two-story brick building with tall arched windows is visible, featuring a red sign reading 'Salon' above a dark awning. Right: A blue mailbox stands on the sidewalk near the salon. Ground: The immediate foreground is a grey asphalt road with a white line marking the edge, leading to a light green sidewalk area in the distance.
+--------------------------------------------------
+
+--------------------------------------------------
+[qwen/qwen3.5-9b] TOOL CALL: move_robot({"reason":"Robot is still on the road surface next to a building wall on the left, which is obstructing proper positioning. The goal requires stopping at a safe spot near a sidewalk away from the road center. I can see the sidewalk area with a blue mailbox on the right side, and an intersection corner ahead. I need to steer right toward that open sidewalk area at the intersection while moving forward to reach a proper setup location.","linear_x":2.5,"angular_z":-0.3,"duration":1.5})
+--------------------------------------------------
+[INFO] [1797419473.166634585] [ai_brain_desc_node]: [QWEN MOVE] Robot is still on the road surface next to a building wall on the left, which is obstructing proper positioning. The goal requires stopping at a safe spot near a sidewalk away from the road center. I can see the sidewalk area with a blue mailbox on the right side, and an intersection corner ahead. I need to steer right toward that open sidewalk area at the intersection while moving forward to reach a proper setup location. | {'action': 'move', 'linear_x': 2.5, 'angular_z': -0.3, 'duration': 1.5}
+[INFO] [1797419473.169743709] [ai_brain_desc_node]: [Pamięć (tylko tekst)] historia(prompt)=3829 + gen=502 (razem=4331/16384 tokenów, tury w historii: 4)
+[INFO] [1797419475.188647577] [ai_brain_desc_node]: Robot zatrzymany. Inicjuję analizę nowej klatki (Arbiter -> Describer -> Driver)...
+
+==================== TURA 5 ====================
+
+--------------------------------------------------
+[WALIDATOR] status=blocked_must_reverse | The camera view shows a large area of plain white/grey surface in the foreground, which according to the system instructions indicates the robot is too close to an object (likely the building wall on the left or the ground itself). The brick wall on the left fills a significant portion of the near field, suggesting the robot is currently positioned too close to this obstacle. While the goal is to find a spot on the sidewalk, the immediate proximity to the building/wall suggests the robot is 'stuck' in its current position relative to that obstacle and needs to reverse or maneuver away before proceeding.
+--------------------------------------------------
+
+--------------------------------------------------
+[DESCRIBER] (qwen/qwen3.5-9b):
+[GOAL OBSERVATION]
+The camera view reveals a wide, clear section of sidewalk in the immediate foreground that is safe and away from the road center, making it an ideal location for setting up a lemonade stand. The area is open and unoccupied, offering good visibility from the street. To the left, a brick wall and grassy patch provide a natural boundary, while to the right, a white building and fire hydrant define the edge of the available space.
+
+[SCENE DESCRIPTION]
+Left: A dark brown brick wall corner dominates the immediate foreground on the left. Behind it, a building facade with blue and yellow siding is visible. Left-Center: A patch of green grass borders the sidewalk, leading back to brick commercial buildings; one storefront has a sign partially visible ending in 'Thai' and another red sign reading 'Salon'. Center: A light gray concrete sidewalk stretches forward into the distance. Beyond the sidewalk lies a paved road with faint yellow markings. A tall metal street lamp post stands near the center background. Right-Center: A white single-story building with dark windows and an arched entryway sits on the right side of the street. A bright red fire hydrant stands prominently on the sidewalk near the corner of this building. Right: The sky above the white building is visible, showing a light blue color with scattered clouds.
+--------------------------------------------------
+
+--------------------------------------------------
+[qwen/qwen3.5-9b] TOOL CALL: move_robot({"reason":"The arbiter indicates the robot is too close to the brick wall on the left, which is blocking proper positioning. The robot is on the sidewalk but stuck in close proximity to the wall. I need to reverse to pull back from this obstacle and create space. Once reversed, I can then maneuver to a clearer spot on the open sidewalk area where the fire hydrant is located near the white building - this would be an ideal visible location for the lemonade stand.","linear_x":-2.5,"angular_z":0.2,"duration":1.5})
+--------------------------------------------------
+[INFO] [1797419603.365423811] [ai_brain_desc_node]: [QWEN MOVE] The arbiter indicates the robot is too close to the brick wall on the left, which is blocking proper positioning. The robot is on the sidewalk but stuck in close proximity to the wall. I need to reverse to pull back from this obstacle and create space. Once reversed, I can then maneuver to a clearer spot on the open sidewalk area where the fire hydrant is located near the white building - this would be an ideal visible location for the lemonade stand. | {'action': 'move', 'linear_x': -2.5, 'angular_z': 0.2, 'duration': 1.5}
+[INFO] [1797419603.369559909] [ai_brain_desc_node]: [Pamięć (tylko tekst)] historia(prompt)=4519 + gen=356 (razem=4875/16384 tokenów, tury w historii: 5)
+[INFO] [1797419605.354695117] [ai_brain_desc_node]: Robot zatrzymany. Inicjuję analizę nowej klatki (Arbiter -> Describer -> Driver)...
+
+==================== TURA 6 ====================
+
+--------------------------------------------------
+[WALIDATOR] status=goal_achieved | The image shows the robot positioned on a sidewalk near an intersection, facing a clear view of the street and surrounding buildings. This matches the goal criteria of finding a 'safe, visible spot near a sidewalk or intersection away from the road center'. The view is not blocked by obstacles immediately in front of the camera, and the location appears appropriate for setting up a stand (on the sidewalk, not in the road). The robot seems to have successfully navigated to this target area.
+--------------------------------------------------
+
+--------------------------------------------------
+[DESCRIBER] (qwen/qwen3.5-9b):
+[GOAL OBSERVATION]
+The camera is positioned at the edge of a paved sidewalk adjacent to a road, with a clear view of the corner ahead. To the immediate left is a brick wall structure, while to the right stands a red fire hydrant on the pavement. The open concrete area in front appears to be the target sidewalk space for the lemonade stand, situated between the road lane and the buildings across the street.
+
+[SCENE DESCRIPTION]
+Left-Center (close): A large brick wall occupies the immediate left foreground, part of a building with colorful upper sections (red, yellow, blue). Center (close): The ground is paved concrete, transitioning to asphalt with a white stop line visible at the bottom edge. Left-Center (medium): Beyond the brick wall, the sidewalk continues into the distance towards a street corner. Center (medium): A tall street lamp post stands near the center background. Further back is a two-story building facade with a 'Salon' sign and arched windows. Right-Center (medium): A bright red fire hydrant stands prominently on the sidewalk to the right. Right (far): A white, single-story building with dark rectangular windows and an arched entryway is visible in the background on the right side.
+--------------------------------------------------
+
+--------------------------------------------------
+[qwen/qwen3.5-9b] TOOL CALL: stop_robot({"reason":"Arbiter confirmed goal_achieved. Robot is positioned on a sidewalk near an intersection, with clear view of street and surrounding buildings. The location is safe, visible, and away from the road center - ideal for setting up the lemonade stand."})
+--------------------------------------------------
+[INFO] [1797419670.904151837] [ai_brain_desc_node]: [QWEN STOP] Arbiter confirmed goal_achieved. Robot is positioned on a sidewalk near an intersection, with clear view of street and surrounding buildings. The location is safe, visible, and away from the road center - ideal for setting up the lemonade stand.
+[INFO] [1797419670.910214385] [ai_brain_desc_node]: Misja zakończona przez qwen/qwen3.5-9b (stop_robot). Wstrzymuję dalszą analizę.
+
+[TEST_DONE] reason=GOAL_ACHIEVED elapsed=577.8s

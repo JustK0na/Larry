@@ -11,9 +11,10 @@ import rclpy
 from cv_bridge import CvBridge
 from openai import BadRequestError, OpenAI
 from rclpy.node import Node
-from sensor_msgs.msg import Image as ROSImage
+from sensor_msgs.msg import Image as ROSImage, LaserScan
 from std_msgs.msg import String
 
+from lidar_utils import format_lidar_scan
 from robot_tools import (
     DESCRIBER_SYSTEM_PROMPT,
     ROBOT_TOOLS,
@@ -138,7 +139,12 @@ class AIBrainDescNode(Node):
                 "Directions with nothing notable may be omitted.\n"
                 "You are solely responsible for inferring open space, avoiding obstacles, and deciding where to drive "
                 "using the current report together with your text conversation history of previous turns and executed actions.\n"
-                "ALWAYS respond by calling either `move_robot` or `stop_robot`.\n"
+                "You also have access to a `scan_lidar` tool that reads the robot's 360-degree 2D LiDAR without moving "
+                "and returns the nearest physical objects within 15 m as distance (m), angle_to (rad; + = left, - = right, 0 = straight), and width_of_object (m). "
+                "Calling `scan_lidar` before moving is helpful when you want exact distances/angles to nearby obstacles, "
+                "want to spot wide walls ahead or open gaps (cross-streets/side roads outside camera view), "
+                "or want to measure exact distance/angle before a final close approach to a spotted target so you do not overshoot or collide with it.\n"
+                "End every turn by calling either `move_robot` or `stop_robot`.\n"
                 "- Call `stop_robot` ONLY when the arbiter confirms 'goal_achieved' AND the description confirms "
                 "the robot has reached the goal.\n"
                 "- If the arbiter reports 'blocked_must_reverse' (or an object is directly blocking the front up close), "
@@ -162,8 +168,10 @@ class AIBrainDescNode(Node):
         self.publisher_ = self.create_publisher(String, '/ai_command', 10)
         self.state_sub = self.create_subscription(String, '/robot_state', self.state_callback, 10)
         self.camera_sub = self.create_subscription(ROSImage, '/camera/image_raw', self.camera_callback, 10)
+        self.lidar_sub = self.create_subscription(LaserScan, '/scan', self.lidar_callback, 10)
 
         self.latest_frame = None
+        self.latest_scan = None
         self.is_thinking = False
         self.mission_finished = False
 
@@ -298,7 +306,8 @@ class AIBrainDescNode(Node):
 
         if self.use_tools:
             final_prompt = (
-                f"Goal: {self.raw_goal}. Read the arbiter verdict and scene description below, "
+                f"Goal: {self.raw_goal}. Read the arbiter verdict and scene description below. "
+                "You may call `scan_lidar` first if you want 360-degree object distances and angles, "
                 "then call `move_robot` or `stop_robot`."
             )
         else:
@@ -321,6 +330,9 @@ class AIBrainDescNode(Node):
 
     def camera_callback(self, msg):
         self.latest_frame = self.bridge.imgmsg_to_cv2(msg, "bgr8")
+
+    def lidar_callback(self, msg):
+        self.latest_scan = msg
 
     def state_callback(self, msg):
         if msg.data == "STOPPED" and not self.is_thinking and not self.mission_finished:
@@ -566,37 +578,46 @@ class AIBrainDescNode(Node):
         self.history.append(user_message)
 
         try:
-            chat_kwargs = {
-                "model": self.MODEL_DRIVER,
-                "messages": self.history,
-                "temperature": TEMPERATURE,
-                "top_p": TOP_P,
-                "presence_penalty": PRESENCE_PENALTY,
-                "max_tokens": MAX_TOKENS,
-                **self._local_extra_kwargs(),
-            }
+            action_tools = [t for t in ROBOT_TOOLS if t["function"]["name"] != "scan_lidar"]
+            prompt_tokens = 0
+            completion_tokens = 0
+            cmd_payload = {"action": "stop"}
 
-            if self.use_tools:
-                chat_kwargs["tools"] = ROBOT_TOOLS
+            for step_idx in range(2 if self.use_tools else 1):
+                chat_kwargs = {
+                    "model": self.MODEL_DRIVER,
+                    "messages": self.history,
+                    "temperature": TEMPERATURE,
+                    "top_p": TOP_P,
+                    "presence_penalty": PRESENCE_PENALTY,
+                    "max_tokens": MAX_TOKENS,
+                    **self._local_extra_kwargs(),
+                }
 
-            driver_response = self._chat_with_retry(
-                chat_kwargs,
-                expect_tools=self.use_tools,
-                label=self.MODEL_DRIVER,
-            )
-            self._check_local_context_length()
+                if self.use_tools:
+                    chat_kwargs["tools"] = ROBOT_TOOLS if step_idx == 0 else action_tools
 
-            usage = getattr(driver_response, "usage", None)
-            prompt_tokens = (getattr(usage, "prompt_tokens", 0) or 0) if usage is not None else 0
-            completion_tokens = (getattr(usage, "completion_tokens", 0) or 0) if usage is not None else 0
+                driver_response = self._chat_with_retry(
+                    chat_kwargs,
+                    expect_tools=self.use_tools,
+                    label=self.MODEL_DRIVER,
+                )
+                self._check_local_context_length()
 
-            message = driver_response.choices[0].message
-            if self.use_tools and not getattr(message, "tool_calls", None):
-                del self.history[history_len_before:]
-                cmd_payload = self._handle_tool_response(message)
-            else:
+                usage = getattr(driver_response, "usage", None)
+                prompt_tokens = (getattr(usage, "prompt_tokens", 0) or 0) if usage is not None else 0
+                completion_tokens = (getattr(usage, "completion_tokens", 0) or 0) if usage is not None else 0
+
+                message = driver_response.choices[0].message
+                tool_calls = getattr(message, "tool_calls", None)
+
+                if self.use_tools and not tool_calls:
+                    del self.history[history_len_before:]
+                    cmd_payload = self._handle_tool_response(message)
+                    break
+
                 assistant_msg = {"role": "assistant", "content": message.content or ""}
-                if message.tool_calls:
+                if tool_calls:
                     assistant_msg["tool_calls"] = [
                         {
                             "id": tc.id,
@@ -606,14 +627,41 @@ class AIBrainDescNode(Node):
                                 "arguments": tc.function.arguments,
                             },
                         }
-                        for tc in message.tool_calls
+                        for tc in tool_calls
                     ]
                 self.history.append(assistant_msg)
 
-                if self.use_tools:
-                    cmd_payload = self._handle_tool_response(message)
-                else:
+                if not self.use_tools:
                     cmd_payload = self._handle_discrete_response(message)
+                    break
+
+                # Jeśli sterownik wywołał bezruchowe narzędzie scan_lidar, zwróć wynik i poproś o ruch w tej samej turze
+                lidar_tc = next((tc for tc in tool_calls if tc.function.name == "scan_lidar"), None)
+                if lidar_tc is not None and step_idx == 0:
+                    print("\n" + "-" * 50)
+                    print(f"[{self.MODEL_DRIVER}] TOOL CALL: scan_lidar({lidar_tc.function.arguments})")
+                    lidar_report = format_lidar_scan(self.latest_scan)
+                    print(lidar_report)
+                    print("-" * 50)
+                    self.get_logger().info("[LIDAR] Zwrócono skan LiDAR dla sterownika.")
+
+                    for tc in tool_calls:
+                        if tc.id == lidar_tc.id:
+                            self.history.append({
+                                "role": "tool",
+                                "tool_call_id": tc.id,
+                                "content": lidar_report,
+                            })
+                        else:
+                            self.history.append({
+                                "role": "tool",
+                                "tool_call_id": tc.id,
+                                "content": "Ignored: read the scan_lidar output first, then call move_robot or stop_robot.",
+                            })
+                    continue
+
+                cmd_payload = self._handle_tool_response(message)
+                break
 
             self.cleanup_history(prompt_tokens, completion_tokens)
 

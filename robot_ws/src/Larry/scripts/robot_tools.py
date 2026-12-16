@@ -55,7 +55,12 @@ class StopRobotArgs(BaseModel):
     )
 
 
-# Definicja narzędzi przekazywana bezpośrednio do ollama.Client.chat(..., tools=ROBOT_TOOLS)
+class ScanLidarArgs(BaseModel):
+    """Zero-argument schema for the 360-degree LiDAR scan tool."""
+    pass
+
+
+# Definicja narzędzi przekazywana bezpośrednio do OpenAI / LLM (tools=ROBOT_TOOLS)
 ROBOT_TOOLS = [
     {
         "type": "function",
@@ -83,6 +88,19 @@ ROBOT_TOOLS = [
                 "NEVER call stop_robot just because the target is not visible yet. keep searching by rotating and driving."
             ),
             "parameters": StopRobotArgs.model_json_schema(),
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "scan_lidar",
+            "description": (
+                "Read the robot's 360-degree 2D LiDAR sensor without moving the robot. "
+                "Returns a list of nearby physical objects (vehicles, buildings, trees, poles, etc.) "
+                "with their metric distance in meters, angle_to in radians (+rad = LEFT, -rad = RIGHT, 0 = STRAIGHT), "
+                "and estimated width_of_object in meters."
+            ),
+            "parameters": ScanLidarArgs.model_json_schema(),
         },
     },
 ]

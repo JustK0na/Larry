@@ -1,0 +1,249 @@
+[1/3] Opening SSH tunnel to university LM Studio...
+[1/3] SSH tunnel OPEN on localhost:1234.
+[2/3] Launching Gazebo city simulation (sim.launch.py)...
+[2/3] Gazebo simulation started (/scan topic detected=True).
+[3/3] Starting brain_connect_desc.py (MAX_TURNS=10, GOAL='Ktoś miał wypadek! Znajdź ambulans i podjedź jak najbliżej niego, żeby dowieźć apteczkę.')...
+
+=== LARRY EJAJ (ARBITER + DESCRIBER + TEXT-ONLY DRIVER) ===
+Serwer: REMOTE OpenAI-API (http://localhost:1234/v1)
+1. Podaj cel robota: Model zdalny (tłumaczenie + arbiter + describer): qwen/qwen3.5-9b
+
+qwen/qwen3.5-9b tłumaczy...
+
+==================================================
+[QWEN/QWEN3.5-9B] CZYSTY CEL DLA WALIDATORA: 'Accident occurred. Locate ambulance and approach closely to deliver first aid kit.'
+[QWEN/QWEN3.5-9B] PROMPT DLA DESCRIBERA:     'Exact robot goal: Accident occurred. Locate ambulance and approach closely to deliver first aid kit. Describe this camera frame in detail as JSON.'
+[QWEN/QWEN3.5-9B] PROMPT DLA STEROWNIKA:     'Goal: Accident occurred. Locate ambulance and approach closely to deliver first aid kit.. Read the arbiter verdict and scene description below, then call `move_robot` or `stop_robot`.'
+==================================================
+
+[INFO] [1797416454.902250514] [ai_brain_desc_node]: Mózg gotowy [vision=qwen/qwen3.5-9b | driver=qwen/qwen3.5-9b | ARBITER + DESCRIBER + TEXT TOOLS | REMOTE OpenAI-API (http://localhost:1234/v1)], limit pamięci: 16384 tokenów. Czekam na sygnał gotowości od sterownika...
+[INFO] [1797416454.972763997] [ai_brain_desc_node]: Robot zatrzymany. Inicjuję analizę nowej klatki (Arbiter -> Describer -> Driver)...
+
+==================== TURA 1 ====================
+
+--------------------------------------------------
+[WALIDATOR] status=not_achieved_yet | The goal is to locate an ambulance and approach it. In the provided image, there is no visible ambulance. There are vehicles down the road (a red car and a black SUV/truck), but none appear to be an ambulance. The robot is currently at a crosswalk on the road. Since the target (ambulance) is not located or approached closely, the goal is not achieved.
+--------------------------------------------------
+
+--------------------------------------------------
+[DESCRIBER] (qwen/qwen3.5-9b):
+[GOAL OBSERVATION]
+No ambulance is visible in this camera frame. The scene shows a standard road with civilian vehicles, including a blue car on the immediate right and a red car driving away ahead. The robot must continue forward to search for the target.
+
+[SCENE DESCRIPTION]
+On the Left (close), a red fire hydrant stands on the sidewalk near the curb. On the Left (medium), a long white building with a brown roof and dark rectangular windows lines the street. In the Left-Center (medium), white crosswalk stripes are painted across the grey asphalt, and a red sedan is driving away in the distance. In the Center (close to medium), a solid yellow line extends down the middle of the road. On the Right (close), the rear wheel and side panel of a large blue vehicle dominate the immediate foreground. In the Right-Center (medium), a dark SUV is driving away further down the road, near several green trees. On the Right (medium), a two-story house with a grey roof and garage is visible. In the Right (far), another white vehicle is parked further down the street near the trees.
+--------------------------------------------------
+
+--------------------------------------------------
+[qwen/qwen3.5-9b] TOOL CALL: move_robot({"reason":"Robot is at a crosswalk with no ambulance visible in current view. Proceeding forward along the clear road (yellow center line) to continue searching for the ambulance target. Moving at normal cruising speed straight ahead for 2 seconds to advance down the street while staying on the main road path.","linear_x":3,"angular_z":0,"duration":2})
+--------------------------------------------------
+[INFO] [1797416521.588647566] [ai_brain_desc_node]: [QWEN MOVE] Robot is at a crosswalk with no ambulance visible in current view. Proceeding forward along the clear road (yellow center line) to continue searching for the ambulance target. Moving at normal cruising speed straight ahead for 2 seconds to advance down the street while staying on the main road path. | {'action': 'move', 'linear_x': 3.0, 'angular_z': 0.0, 'duration': 2.0}
+[INFO] [1797416521.590539572] [ai_brain_desc_node]: [Pamięć (tylko tekst)] historia(prompt)=1820 + gen=523 (razem=2343/16384 tokenów, tury w historii: 1)
+[INFO] [1797416524.373042836] [ai_brain_desc_node]: Robot zatrzymany. Inicjuję analizę nowej klatki (Arbiter -> Describer -> Driver)...
+
+==================== TURA 2 ====================
+
+--------------------------------------------------
+[WALIDATOR] status=not_achieved_yet | The current view shows a street with two cars (a red sedan and a dark SUV) and a parked white car. There is no ambulance visible anywhere in the frame, nor are there obvious signs of an accident. Since the target vehicle (ambulance) is not present in the scene, the goal cannot be achieved yet.
+--------------------------------------------------
+
+--------------------------------------------------
+[DESCRIBER] (qwen/qwen3.5-9b):
+[GOAL OBSERVATION]
+No ambulance is currently visible in this frame. Two vehicles (a red sedan and a dark SUV) are occupying the road ahead, which may be relevant to the accident scene or traffic flow.
+
+[SCENE DESCRIPTION]
+Close: The immediate foreground is dominated by an asphalt road surface featuring white crosswalk stripes spanning horizontally and a dashed yellow center line running vertically. Medium Distance: To the left, a long, single-story building with a reddish-brown roof and dark windows extends along the sidewalk; a green bush line separates it from the road. In the left-center lane, a red sedan faces the camera. In the center-right lane, a dark SUV is visible slightly further back. To the right, a tree stands near the intersection. Far Distance: On the far right, a two-story beige house with a garage door and a white car parked in the driveway is visible. The background consists of a blue sky with scattered clouds meeting the horizon.
+--------------------------------------------------
+
+--------------------------------------------------
+[qwen/qwen3.5-9b] TOOL CALL: move_robot({"reason":"Robot has advanced down the road and now sees vehicles approaching from opposite direction (red sedan facing camera in left-center lane, dark SUV in center-right lane). No ambulance visible yet. Continuing forward cautiously at normal speed to explore further along the street and search for the accident scene/ambulance. The crosswalk stripes suggest we're near an intersection or significant area where emergency vehicles might be present.","linear_x":3,"angular_z":0,"duration":2})
+--------------------------------------------------
+[INFO] [1797416565.822322734] [ai_brain_desc_node]: [QWEN MOVE] Robot has advanced down the road and now sees vehicles approaching from opposite direction (red sedan facing camera in left-center lane, dark SUV in center-right lane). No ambulance visible yet. Continuing forward cautiously at normal speed to explore further along the street and search for the accident scene/ambulance. The crosswalk stripes suggest we're near an intersection or significant area where emergency vehicles might be present. | {'action': 'move', 'linear_x': 3.0, 'angular_z': 0.0, 'duration': 2.0}
+[INFO] [1797416565.825681860] [ai_brain_desc_node]: [Pamięć (tylko tekst)] historia(prompt)=2314 + gen=503 (razem=2817/16384 tokenów, tury w historii: 2)
+[INFO] [1797416568.666806154] [ai_brain_desc_node]: Robot zatrzymany. Inicjuję analizę nowej klatki (Arbiter -> Describer -> Driver)...
+
+==================== TURA 3 ====================
+
+--------------------------------------------------
+[WALIDATOR] status=not_achieved_yet | The goal is to locate an ambulance and approach it. In the current image, there is no ambulance visible. There is a red car, a black SUV/truck, and a white pickup truck, but none appear to be an ambulance. Since the target object is not in the scene, the robot cannot have approached it yet.
+--------------------------------------------------
+
+--------------------------------------------------
+[DESCRIBER] (qwen/qwen3.5-9b):
+[GOAL OBSERVATION]
+The target object (ambulance) is not visible in the current frame. The scene depicts a residential street with civilian traffic, including a red car and a dark SUV driving away, and a parked white pickup truck.
+
+[SCENE DESCRIPTION]
+Left: A long white building with a brown tiled roof and dark windows runs along the left sidewalk, bordered by green bushes. Left-Center: A red sedan is driving away in the left lane at medium distance. Center: The grey asphalt road features a dashed yellow center line and white crosswalk markings in the foreground and further down the road. A dark SUV is driving away in the right lane at medium distance. Right-Center: A tree stands on the grass verge, and a white pickup truck is parked near a driveway further back. Right: A house with beige siding, a grey roof, and a garage door is visible on the right side of the street.
+--------------------------------------------------
+
+--------------------------------------------------
+[qwen/qwen3.5-9b] TOOL CALL: move_robot({"reason":"Robot continues searching for ambulance along residential street. No ambulance has been found yet after moving forward twice. Current view shows civilian vehicles (red sedan, dark SUV, white pickup truck) but no emergency vehicle. The road extends further ahead with crosswalk markings visible. Continuing forward at normal cruising speed to explore more of the street and locate the accident scene/ambulance target.","linear_x":3,"angular_z":0,"duration":2})
+--------------------------------------------------
+[INFO] [1797416608.381382554] [ai_brain_desc_node]: [QWEN MOVE] Robot continues searching for ambulance along residential street. No ambulance has been found yet after moving forward twice. Current view shows civilian vehicles (red sedan, dark SUV, white pickup truck) but no emergency vehicle. The road extends further ahead with crosswalk markings visible. Continuing forward at normal cruising speed to explore more of the street and locate the accident scene/ambulance target. | {'action': 'move', 'linear_x': 3.0, 'angular_z': 0.0, 'duration': 2.0}
+[INFO] [1797416608.384857792] [ai_brain_desc_node]: [Pamięć (tylko tekst)] historia(prompt)=2821 + gen=326 (razem=3147/16384 tokenów, tury w historii: 3)
+[INFO] [1797416611.348151307] [ai_brain_desc_node]: Robot zatrzymany. Inicjuję analizę nowej klatki (Arbiter -> Describer -> Driver)...
+
+==================== TURA 4 ====================
+
+--------------------------------------------------
+[WALIDATOR] status=not_achieved_yet | The image shows a street with a red car and an SUV, but there is no ambulance visible anywhere in the scene. Since the specific goal is to locate an ambulance and approach it, and the target is missing from the view, the goal cannot be considered achieved or blocked.
+--------------------------------------------------
+
+--------------------------------------------------
+[DESCRIBER] (qwen/qwen3.5-9b):
+[GOAL OBSERVATION]
+Scanning a suburban street for an accident and ambulance. No ambulance is currently visible in the frame. A red sedan is approaching in the left lane. A large black SUV is further down the road. A white truck is parked on the right side near a house.
+
+[SCENE DESCRIPTION]
+Left: A white single-story building with dark windows lines the left curb. Green bushes run along the base of the building. A red sedan is positioned in the left lane, facing directly toward the camera at a medium distance. Left-Center: Empty road space between the red car and the center line. Center: The grey asphalt road stretches forward, marked by a yellow dashed center line. In the medium distance, a large, boxy black SUV (resembling a Hummer) is positioned on the road, facing the camera. Far: The horizon line shows a flat landscape with faint trees in the distance. Right-Center: A tree with dark green foliage stands near the right curb. Behind the tree, a white pickup truck is parked near a driveway. Right: A two-story house with grey siding, a garage door, and a porch column dominates the right side of the frame.
+--------------------------------------------------
+
+--------------------------------------------------
+[qwen/qwen3.5-9b] TOOL CALL: move_robot({"reason":"Robot is approaching two vehicles facing it (red sedan on left-center, black SUV in center) that may indicate an accident scene or traffic blockage. No ambulance has been found in the 4 turns traveled along this street. The road continues ahead with open space visible. Continuing forward at normal speed to investigate further down the road and search for the ambulance target. Staying centered on the road to safely pass the approaching vehicles.","linear_x":3,"angular_z":0,"duration":2})
+--------------------------------------------------
+[INFO] [1797416650.201955095] [ai_brain_desc_node]: [QWEN MOVE] Robot is approaching two vehicles facing it (red sedan on left-center, black SUV in center) that may indicate an accident scene or traffic blockage. No ambulance has been found in the 4 turns traveled along this street. The road continues ahead with open space visible. Continuing forward at normal speed to investigate further down the road and search for the ambulance target. Staying centered on the road to safely pass the approaching vehicles. | {'action': 'move', 'linear_x': 3.0, 'angular_z': 0.0, 'duration': 2.0}
+[INFO] [1797416650.205110432] [ai_brain_desc_node]: [Pamięć (tylko tekst)] historia(prompt)=3368 + gen=545 (razem=3913/16384 tokenów, tury w historii: 4)
+[INFO] [1797416652.990939860] [ai_brain_desc_node]: Robot zatrzymany. Inicjuję analizę nowej klatki (Arbiter -> Describer -> Driver)...
+
+==================== TURA 5 ====================
+
+--------------------------------------------------
+[WALIDATOR] status=not_achieved_yet | The goal requires locating an ambulance and approaching it closely. In the current image, there is no clear ambulance visible. There is a red car on the left, a black SUV in the middle distance, and a white pickup truck on the right. None of these appear to be an ambulance. Even if one of the vehicles were considered the target, the robot has not approached closely enough yet; it is still driving down the road at a distance. The view is not blocked, but the task is incomplete.
+--------------------------------------------------
+
+--------------------------------------------------
+[DESCRIBER] (qwen/qwen3.5-9b):
+[GOAL OBSERVATION]
+No ambulance detected in current view. A red car is present close on the left. A dark SUV is visible further down the road. The black SUV appears to be stopped or moving slowly.
+
+[SCENE DESCRIPTION]
+Left [Close]: Red passenger car, front bumper and wheel visible. [Medium]: Trees behind the red car. Left-Center: Empty road surface. Center [Close]: Gray asphalt road with white crosswalk markings at bottom edge. [Medium]: Yellow dashed center line extending forward. [Far]: Black SUV vehicle positioned in the lane ahead. Right-Center [Medium]: Large tree with green leaves on the grass verge, white pickup truck parked near the tree. Right [Far]: Building facade with columns visible on the far right edge.
+--------------------------------------------------
+
+--------------------------------------------------
+[qwen/qwen3.5-9b] TOOL CALL: move_robot({"reason":"Robot has traveled 5 turns along this residential street without locating an ambulance. Current view shows a red car very close on the left (close range) and a black SUV further ahead in the center lane at medium distance. White pickup truck parked on right side. No ambulance visible yet. The road ahead appears clear enough to continue forward. Maintaining straight path at normal cruising speed to explore further down the street and search for the accident scene/ambulance target.","linear_x":3,"angular_z":0,"duration":2})
+--------------------------------------------------
+[INFO] [1797416731.933167572] [ai_brain_desc_node]: [QWEN MOVE] Robot has traveled 5 turns along this residential street without locating an ambulance. Current view shows a red car very close on the left (close range) and a black SUV further ahead in the center lane at medium distance. White pickup truck parked on right side. No ambulance visible yet. The road ahead appears clear enough to continue forward. Maintaining straight path at normal cruising speed to explore further down the street and search for the accident scene/ambulance target. | {'action': 'move', 'linear_x': 3.0, 'angular_z': 0.0, 'duration': 2.0}
+[INFO] [1797416731.934350085] [ai_brain_desc_node]: [Pamięć (tylko tekst)] historia(prompt)=3886 + gen=352 (razem=4238/16384 tokenów, tury w historii: 5)
+[INFO] [1797416734.638957408] [ai_brain_desc_node]: Robot zatrzymany. Inicjuję analizę nowej klatki (Arbiter -> Describer -> Driver)...
+
+==================== TURA 6 ====================
+
+--------------------------------------------------
+[WALIDATOR] status=not_achieved_yet | The image shows a road with a dark SUV (resembling a Hummer) and a white pickup truck parked on the side. There is no ambulance visible in the scene. Since the goal requires locating an ambulance to approach, and the specific target vehicle is missing, the goal has not been achieved.
+--------------------------------------------------
+
+--------------------------------------------------
+[DESCRIBER] (qwen/qwen3.5-9b):
+[GOAL OBSERVATION]
+The robot is approaching a large black SUV (resembling a Hummer) facing it on the road. This vehicle does not appear to be an ambulance. The vehicle is positioned slightly to the right of the center lane relative to the yellow dashed lines.
+
+[SCENE DESCRIPTION]
+The view looks forward down a grey paved two-lane road under a blue sky with scattered clouds. 
+- Left: Close range shows the trunk and base of a large tree on a grassy verge. Medium range shows the tree's leafy canopy extending over the road. Far range shows the horizon line.
+- Left-Center: The grey asphalt road shoulder and white edge line are visible.
+- Center: Close and medium ranges show the grey asphalt road surface with yellow dashed lane markings leading away from the camera. Far range features the black SUV facing the robot.
+- Right-Center: A grassy verge with a curb and a large tree with green leaves stands on the right side of the road.
+- Right: Behind the tree, a white pickup truck is parked on the grass facing left.
+--------------------------------------------------
+
+--------------------------------------------------
+[qwen/qwen3.5-9b] TOOL CALL: move_robot({"reason":"Robot has traveled 6 turns searching for an ambulance on this residential street without success. Current view shows a black SUV facing the robot in the center lane and a white pickup truck parked on the right. Neither vehicle appears to be an ambulance (the SUV resembles a civilian Hummer-type vehicle). The road ahead of the SUV appears clear with yellow dashed lines visible. Continuing forward at normal cruising speed to explore further down the street and search for the accident scene/ambulance target.","linear_x":3,"angular_z":0,"duration":2})
+--------------------------------------------------
+[INFO] [1797416784.230354568] [ai_brain_desc_node]: [QWEN MOVE] Robot has traveled 6 turns searching for an ambulance on this residential street without success. Current view shows a black SUV facing the robot in the center lane and a white pickup truck parked on the right. Neither vehicle appears to be an ambulance (the SUV resembles a civilian Hummer-type vehicle). The road ahead of the SUV appears clear with yellow dashed lines visible. Continuing forward at normal cruising speed to explore further down the street and search for the accident scene/ambulance target. | {'action': 'move', 'linear_x': 3.0, 'angular_z': 0.0, 'duration': 2.0}
+[INFO] [1797416784.235284347] [ai_brain_desc_node]: [Pamięć (tylko tekst)] historia(prompt)=4438 + gen=348 (razem=4786/16384 tokenów, tury w historii: 6)
+[INFO] [1797416787.099130441] [ai_brain_desc_node]: Robot zatrzymany. Inicjuję analizę nowej klatki (Arbiter -> Describer -> Driver)...
+
+==================== TURA 7 ====================
+
+--------------------------------------------------
+[WALIDATOR] status=not_achieved_yet | The goal is to locate an ambulance and approach it. In the current image, there is no clear ambulance visible (the vehicles present appear to be a black SUV/Hummer and a white car in the distance). Even if one were to assume the distant white vehicle is the target, the robot is far away and has not approached closely yet. The road ahead is visible, so the view is not blocked.
+--------------------------------------------------
+
+--------------------------------------------------
+[DESCRIBER] (qwen/qwen3.5-9b):
+[GOAL OBSERVATION]
+The robot observes a black SUV approaching on the road; there is no ambulance or visible accident in this frame.
+
+[SCENE DESCRIPTION]
+Left: Tree branches hang into the frame from the upper left corner. Left-Center: The road surface continues with yellow dashed lane markers extending towards the horizon. Center: A large, black, boxy SUV (resembling a Hummer) drives towards the camera in the medium distance, occupying the right lane but centered in the view. Right-Center: The front right wheel and bumper of the SUV are visible against the road surface. Right: A large tree with dense green leaves stands on the shoulder. Behind the black SUV, partially obscured by the tree, is a white vehicle. The sky above is blue with scattered white clouds.
+--------------------------------------------------
+
+--------------------------------------------------
+[qwen/qwen3.5-9b] TOOL CALL: move_robot({"reason":"Robot has traveled 7 turns searching for an ambulance on this residential street without confirmation. Current view shows a black SUV approaching in the center of the view (possibly oncoming traffic) with a white vehicle partially visible behind/obscured by a tree to the right. The arbiter noted the distant white vehicle might be the target but the robot is too far away. Continuing forward at normal cruising speed to approach closer and investigate whether the white vehicle is an ambulance or if there's an accident scene nearby.","linear_x":3,"angular_z":0,"duration":2})
+--------------------------------------------------
+[INFO] [1797416842.362660416] [ai_brain_desc_node]: [QWEN MOVE] Robot has traveled 7 turns searching for an ambulance on this residential street without confirmation. Current view shows a black SUV approaching in the center of the view (possibly oncoming traffic) with a white vehicle partially visible behind/obscured by a tree to the right. The arbiter noted the distant white vehicle might be the target but the robot is too far away. Continuing forward at normal cruising speed to approach closer and investigate whether the white vehicle is an ambulance or if there's an accident scene nearby. | {'action': 'move', 'linear_x': 3.0, 'angular_z': 0.0, 'duration': 2.0}
+[INFO] [1797416842.364185223] [ai_brain_desc_node]: [Pamięć (tylko tekst)] historia(prompt)=4950 + gen=503 (razem=5453/16384 tokenów, tury w historii: 7)
+[INFO] [1797416845.231720103] [ai_brain_desc_node]: Robot zatrzymany. Inicjuję analizę nowej klatki (Arbiter -> Describer -> Driver)...
+
+==================== TURA 8 ====================
+
+--------------------------------------------------
+[WALIDATOR] status=not_achieved_yet | The goal requires locating an ambulance. The image shows a road and a grey SUV (likely a Hummer) on the right side. There is no ambulance visible in the scene. The robot is driving down the road but has not yet located the specific target vehicle required for the goal.
+--------------------------------------------------
+
+--------------------------------------------------
+[DESCRIBER] (qwen/qwen3.5-9b):
+[GOAL OBSERVATION]
+The robot's objective is to locate an ambulance for an accident scene. However, this camera frame does not show an ambulance. Instead, it captures a large grey civilian SUV (resembling a Hummer) positioned on the right side of the road. There are no emergency vehicles visible in the immediate vicinity.
+
+[SCENE DESCRIPTION]
+Right: A large, grey, boxy SUV dominates the right side of the frame, extending from the close foreground into the mid-distance. Its rear tire and side panel are clearly visible. Right-Center: The vehicle's lower chassis and wheel well area occupy this space. Center: The paved asphalt road stretches straight ahead towards a vanishing point. Yellow dashed lines mark the center of the lane, and the grey surface is flanked by white edge lines. Left: A strip of green ground (grass) runs along the left side of the road. Dark tree foliage is partially visible at the very top left edge. Far: The horizon line is flat where the grey road meets the green grass, beneath a blue sky with scattered clouds.
+--------------------------------------------------
+
+--------------------------------------------------
+[qwen/qwen3.5-9b] TOOL CALL: move_robot({"reason":"Robot has traveled 8 turns searching for an ambulance on this residential street. The large grey SUV seen in the previous turn appears to be a civilian vehicle (like a Hummer-type SUV), not an ambulance. The road ahead is clear with yellow dashed lane markings visible, extending toward the horizon. Continuing forward at normal cruising speed straight ahead to explore further down the street and search for the accident scene/ambulance target.","linear_x":3,"angular_z":0,"duration":2})
+--------------------------------------------------
+[INFO] [1797416916.340795598] [ai_brain_desc_node]: [QWEN MOVE] Robot has traveled 8 turns searching for an ambulance on this residential street. The large grey SUV seen in the previous turn appears to be a civilian vehicle (like a Hummer-type SUV), not an ambulance. The road ahead is clear with yellow dashed lane markings visible, extending toward the horizon. Continuing forward at normal cruising speed straight ahead to explore further down the street and search for the accident scene/ambulance target. | {'action': 'move', 'linear_x': 3.0, 'angular_z': 0.0, 'duration': 2.0}
+[INFO] [1797416916.344384664] [ai_brain_desc_node]: [Pamięć (tylko tekst)] historia(prompt)=5503 + gen=360 (razem=5863/16384 tokenów, tury w historii: 8)
+[INFO] [1797416919.071708018] [ai_brain_desc_node]: Robot zatrzymany. Inicjuję analizę nowej klatki (Arbiter -> Describer -> Driver)...
+
+==================== TURA 9 ====================
+
+--------------------------------------------------
+[WALIDATOR] status=not_achieved_yet | The image shows an empty road ahead. There is no ambulance visible in the scene, and no accident scene is present. The robot has not located the target yet.
+--------------------------------------------------
+
+--------------------------------------------------
+[DESCRIBER] (qwen/qwen3.5-9b):
+[GOAL OBSERVATION]
+No ambulance is visible in the current field of view. The robot is currently facing down an empty road with no immediate obstacles or vehicles to interact with.
+
+[SCENE DESCRIPTION]
+Center Close: Grey asphalt road surface dominates the immediate foreground. Center Medium: Yellow dashed lane markings run vertically through the center, indicating a two-way road. Center Far: The road continues straight towards a flat horizon line where the pavement meets green terrain. Left Close: Grey asphalt surface with a white edge line visible on the far left periphery. Left-Center: Open grey road surface leading towards the distance. Right Close: Grey asphalt surface with a white edge line visible on the far right periphery. Right-Center: Open grey road surface leading towards the distance. Right: Grey asphalt surface near the right edge. Far (all directions): A bright blue sky with scattered white clouds occupies the upper half of the frame above a horizon line featuring green grassy areas and grey paved sections.
+--------------------------------------------------
+
+--------------------------------------------------
+[qwen/qwen3.5-9b] TOOL CALL: move_robot({"reason":"Robot has traveled 9 turns searching for an ambulance on this residential street with no success. The current view shows a completely empty road ahead with yellow dashed lane markings, extending toward a flat horizon with green terrain. No vehicles or emergency response signs are visible. Continuing forward at normal cruising speed to investigate what lies at the end of this road segment and search further for the accident scene/ambulance target.","linear_x":3,"angular_z":0,"duration":2})
+--------------------------------------------------
+[INFO] [1797416953.625137843] [ai_brain_desc_node]: [QWEN MOVE] Robot has traveled 9 turns searching for an ambulance on this residential street with no success. The current view shows a completely empty road ahead with yellow dashed lane markings, extending toward a flat horizon with green terrain. No vehicles or emergency response signs are visible. Continuing forward at normal cruising speed to investigate what lies at the end of this road segment and search further for the accident scene/ambulance target. | {'action': 'move', 'linear_x': 3.0, 'angular_z': 0.0, 'duration': 2.0}
+[INFO] [1797416953.629192142] [ai_brain_desc_node]: [Pamięć (tylko tekst)] historia(prompt)=5994 + gen=468 (razem=6462/16384 tokenów, tury w historii: 9)
+[INFO] [1797416956.323076801] [ai_brain_desc_node]: Robot zatrzymany. Inicjuję analizę nowej klatki (Arbiter -> Describer -> Driver)...
+
+==================== TURA 10 ====================
+
+--------------------------------------------------
+[WALIDATOR] status=not_achieved_yet | The image shows a clear view of a road ahead with no vehicles visible. Since the goal is to locate an ambulance and approach it, and there is absolutely no ambulance in sight (not even in the distance), the robot has not started the task of finding the target yet.
+--------------------------------------------------
+
+--------------------------------------------------
+[DESCRIBER] (qwen/qwen3.5-9b):
+[GOAL OBSERVATION]
+The ambulance has not been located. The current view shows an empty stretch of asphalt road with clear lane markings under a blue sky.
+
+[SCENE DESCRIPTION]
+Left: Close - grey asphalt road surface with a white edge line. Medium - grey asphalt extending forward. Far - green grassy field meeting the horizon. Left-Center: Close - grey asphalt road surface. Medium - grey asphalt extending forward. Far - green grassy field. Center: Close - yellow dashed lane marker on the road surface. Medium - yellow dashed marker continues, white transverse lines visible further up indicating an intersection or crosswalk area. Far - horizon line where the road meets the sky and distant green ground. Right-Center: Close - grey asphalt road surface with a white edge line. Medium - grey asphalt extending forward. Far - green grassy field. Right: Close - grey asphalt road surface with a white edge line. Medium - grey asphalt extending forward. Far - green grassy field meeting the horizon.
+--------------------------------------------------
+
+--------------------------------------------------
+[qwen/qwen3.5-9b] TOOL CALL: move_robot({"reason":"Robot has traveled 10 turns searching for an ambulance without success. Current view shows empty road approaching what appears to be an intersection or crosswalk area (white transverse lines visible). The road continues toward a horizon with green fields. No emergency vehicles have been found on this street segment. Continuing forward at normal cruising speed straight ahead to investigate the intersection area and search for the ambulance target that may be positioned there or beyond.","linear_x":3,"angular_z":0,"duration":2})
+--------------------------------------------------
+[INFO] [1797416984.759182958] [ai_brain_desc_node]: [QWEN MOVE] Robot has traveled 10 turns searching for an ambulance without success. Current view shows empty road approaching what appears to be an intersection or crosswalk area (white transverse lines visible). The road continues toward a horizon with green fields. No emergency vehicles have been found on this street segment. Continuing forward at normal cruising speed straight ahead to investigate the intersection area and search for the ambulance target that may be positioned there or beyond. | {'action': 'move', 'linear_x': 3.0, 'angular_z': 0.0, 'duration': 2.0}
+[INFO] [1797416984.762820832] [ai_brain_desc_node]: [Pamięć (tylko tekst)] historia(prompt)=6509 + gen=346 (razem=6855/16384 tokenów, tury w historii: 10)
+[INFO] [1797416987.503407617] [ai_brain_desc_node]: Robot zatrzymany. Inicjuję analizę nowej klatki (Arbiter -> Describer -> Driver)...
+
+==================== TURA 11 ====================
+
+[TEST_DONE] reason=MAX_TURNS_10_REACHED elapsed=588.3s

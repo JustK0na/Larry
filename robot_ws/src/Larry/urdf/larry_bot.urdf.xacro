@@ -136,6 +136,28 @@
     <origin xyz="0.85 0.0 0.1125" rpy="0 0 0"/>
   </joint>
 
+  <!-- LiDAR 2D 360° na dachu z przodu (nad kamerą, z=+0.255 -> wiązka na ~0.94 m nad jezdnią, bez kolizji i przesłaniania) -->
+  <link name="lidar_link">
+    <visual>
+      <geometry>
+        <cylinder radius="0.10" length="0.06" />
+      </geometry>
+      <material name="dark_gray">
+        <color rgba="0.15 0.15 0.18 1.0"/>
+      </material>
+    </visual>
+    <inertial>
+      <mass value="1.0"/>
+      <inertia ixx="0.0028" ixy="0.0" ixz="0.0" iyy="0.0028" iyz="0.0" izz="0.005"/>
+    </inertial>
+  </link>
+
+  <joint name="lidar_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="lidar_link"/>
+    <origin xyz="0.85 0.0 0.240" rpy="0 0 0"/>
+  </joint>
+
   <gazebo>
     <plugin filename="gz-sim-diff-drive-system" name="gz::sim::systems::DiffDrive">
       <left_joint>left_wheel_joint</left_joint>
@@ -165,6 +187,36 @@
           <far>100</far>
         </clip>
       </camera>
+    </sensor>
+  </gazebo>
+
+  <gazebo reference="lidar_link">
+    <sensor name="robot_lidar" type="gpu_lidar">
+      <pose>0 0 0 0 0 0</pose>
+      <topic>scan</topic>
+      <update_rate>5.0</update_rate>
+      <visualize>false</visualize>
+      <lidar>
+        <scan>
+          <horizontal>
+            <samples>360</samples>
+            <resolution>1</resolution>
+            <min_angle>-3.14159265</min_angle>
+            <max_angle>3.14159265</max_angle>
+          </horizontal>
+          <vertical>
+            <samples>1</samples>
+            <resolution>1</resolution>
+            <min_angle>0.0</min_angle>
+            <max_angle>0.0</max_angle>
+          </vertical>
+        </scan>
+        <range>
+          <min>0.30</min>
+          <max>20.0</max>
+          <resolution>0.02</resolution>
+        </range>
+      </lidar>
     </sensor>
   </gazebo>
 </robot>
